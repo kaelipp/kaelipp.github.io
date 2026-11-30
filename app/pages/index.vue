@@ -18,10 +18,10 @@ useSeoMeta({
           <h1 class="mt-3 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
             Computer engineer for networks, servers, and the sites on them
           </h1>
-          <div class="mt-5 flex items-center gap-3 font-mono text-xs">
-            <span>status</span>
+          <!-- Decorative loading-bar motif; carries no claim -->
+          <div class="mt-5 flex items-center gap-3 font-mono text-xs" aria-hidden="true">
+            <span>ld</span>
             <span class="inline-block h-2 w-32 bg-white"><span class="block h-full w-4/5 bg-accent" /></span>
-            <span>open to work</span>
           </div>
           <!-- Decorative micro-text: states no facts, hidden from screen readers -->
           <p class="mt-6 font-mono text-[11px] leading-relaxed text-ink/70" aria-hidden="true">
