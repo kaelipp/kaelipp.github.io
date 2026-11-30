@@ -11,7 +11,7 @@ useSeoMeta({
     <!-- Draft wording built only from the resume; the user edits it. -->
     <div class="mt-6 max-w-xl space-y-4 text-base leading-relaxed">
       <p>Bachelor of Computer Engineering (2021 to 2025), with coursework in computer security, network engineering, and operating systems.</p>
-      <p>Network administrator intern (2025 to 2026): server-room monitoring, routine equipment inspections, and incident response during events. Before that, a 2024 remote contract maintaining a company website in WordPress, and a lab assistant role teaching a Computer Security course.</p>
+      <p>Network administrator intern (2025 to 2026): server-room monitoring, routine equipment inspections, and camera operation and equipment installation at events. Before that, a 2024 remote contract maintaining a company website in WordPress, and a lab assistant role teaching a Computer Security course.</p>
     </div>
   </main>
 </template>
