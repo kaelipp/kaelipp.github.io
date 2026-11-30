@@ -29,7 +29,7 @@ useSeoMeta({
           </p>
         </div>
         <section class="grid content-start gap-3" aria-label="Projects">
-          <ProjectCard v-for="p in projects" :key="p.code" :code="p.code" :title="p.title" :summary="p.summary" />
+          <ProjectCard v-for="p in projects" :key="p.code" :code="p.code" :title="p.title" :summary="p.summary" :to="p.study ? `/projects/${p.slug}` : undefined" />
           <p class="text-right font-mono text-[11px] text-ink/70" aria-hidden="true">00.12100-55302 . . . . . .<br />[ref] 01 / 02 / 03</p>
         </section>
       </div>

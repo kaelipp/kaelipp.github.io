@@ -1,12 +1,61 @@
 // One entry per project. Text here is the public wording; keep it factual and free of invented numbers.
+// A project with a `study` gets its own page at /projects/<slug>; one without stays a plain card.
+export interface StudySection {
+  heading: string
+  text?: string
+  items?: string[]
+}
+
 export interface Project {
   code: string
+  slug: string
   title: string
   summary: string
+  study?: {
+    meta: string
+    sections: StudySection[]
+  }
 }
 
 export const projects: Project[] = [
-  { code: '01', title: 'site-health-checker', summary: 'Python tool that audits links, headers, and accessibility' },
-  { code: '02', title: 'server-room internship', summary: 'Monitoring, inspections, incident records' },
-  { code: '03', title: 'iot pentester capstone', summary: 'Team prototype, controlled test setup' },
+  { code: '01', slug: 'site-health-checker', title: 'site-health-checker', summary: 'Python tool that audits links, headers, and accessibility' },
+  { code: '02', slug: 'server-room-internship', title: 'server-room internship', summary: 'Monitoring, inspections, incident records' },
+  {
+    code: '03',
+    slug: 'iot-pentester',
+    title: 'iot pentester capstone',
+    summary: 'Team prototype, controlled test setup',
+    study: {
+      meta: 'Capstone prototype, Telkom University, 2025. Team of three.',
+      sections: [
+        {
+          heading: 'What it is',
+          text: 'A portable security-testing device on a Raspberry Pi 4. Open-source tools sit behind one command-line menu and cover three wireless protocols: WiFi (WPA/WPA2), Bluetooth Low Energy, and NFC/RFID cards. The project started from a gap the report describes: existing test tools are costly, complex, or cover few protocols.',
+        },
+        {
+          heading: 'Role',
+          text: 'Documentation and testing.',
+        },
+        {
+          heading: 'Testing',
+          text: 'All tests ran in a closed laboratory against purpose-built targets: a test WiFi network, an ESP32 BLE device, and NFC cards.',
+          items: [
+            'WiFi: handshake captured in under 30 seconds after deauthentication; test password recovered from a wordlist in under 2 minutes.',
+            'BLE: device found in 5 seconds; writable characteristic identified; value written in 9 of 10 attempts, with the failures tied to weak signal.',
+            'NFC/RFID: UID read on every initial attempt; card dump worked in 8 of 10 attempts and write to a blank card in 7 of 10, with the failures tied to card position.',
+          ],
+        },
+        {
+          heading: 'Limits',
+          items: [
+            'One planned WiFi feature did not work and was removed from the final build.',
+            'WiFi attacks cover WPA/WPA2-PSK only, and cracking depends on a wordlist.',
+            'The Raspberry Pi slows down on large cracking jobs and noisy BLE scans.',
+            'First-time setup needs an internet connection.',
+            'Results depend on the state of the target device.',
+          ],
+        },
+      ],
+    },
+  },
 ]
