@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { projects } from '~/data/projects'
+
+useSeoMeta({
+  title: 'Work | YOUR NAME',
+  description: 'Computer engineer working on networks, servers, and websites. Selected projects.',
+})
 </script>
 
 <template>
-  <main class="min-h-screen p-8">
-    <p class="inline-block rounded-md bg-ink px-3 py-1 text-sm text-white">YOUR NAME</p>
+  <main>
     <h1 class="mt-12 max-w-xl font-display text-4xl font-medium text-ink">
       Computer engineer for networks, servers, and the sites on them
     </h1>
