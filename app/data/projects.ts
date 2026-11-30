@@ -19,7 +19,45 @@ export interface Project {
 
 export const projects: Project[] = [
   { code: '01', slug: 'site-health-checker', title: 'site-health-checker', summary: 'Python tool that audits links, headers, and accessibility' },
-  { code: '02', slug: 'server-room-internship', title: 'server-room internship', summary: 'Monitoring, inspections, incident records' },
+  {
+    code: '02',
+    slug: 'server-room-internship',
+    title: 'server-room internship',
+    summary: 'Monitoring, inspections, event operations',
+    study: {
+      meta: 'Network administrator internship, 2025 to 2026. Organization not named.',
+      sections: [
+        {
+          heading: 'What it was',
+          text: "An internship covering the daily running of an organization's server room, plus operational work at events.",
+        },
+        {
+          heading: 'Monitoring',
+          items: [
+            'Server-room temperature, logged by hand on paper every day. Readings stayed stable.',
+            'Hardware status.',
+            'Cable connections between equipment and the network switches.',
+            'The CCTV feed of the room.',
+          ],
+        },
+        {
+          heading: 'Inspections',
+          text: 'Server racks were cleaned every two weeks, usually on different floors. Each round covered cables, indicator lights, and labeling.',
+        },
+        {
+          heading: 'Events',
+          text: 'Operational staff at Forum Group Discussion events: camera operator and equipment installer, including connecting a transmitter and receiver to a camera.',
+        },
+        {
+          heading: 'Limits',
+          items: [
+            'Inspections ran without a written checklist.',
+            'The network was managed in a MikroTik tool by the supervisor; hands-on use was limited to one occasion.',
+          ],
+        },
+      ],
+    },
+  },
   {
     code: '03',
     slug: 'iot-pentester',

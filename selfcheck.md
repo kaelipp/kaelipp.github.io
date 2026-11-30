@@ -16,3 +16,7 @@ Observations are listed as opportunities to improve, ordered by priority.
 - **header-nosniff** — http://127.0.0.1:8765/projects/iot-pentester/: X-Content-Type-Options is not set.
 - **header-referrer** — http://127.0.0.1:8765/projects/iot-pentester/: Referrer-Policy is not set.
 - **header-csp** — http://127.0.0.1:8765/projects/iot-pentester/: Content-Security-Policy is not set.
+- **header-hsts** — http://127.0.0.1:8765/projects/server-room-internship/: Strict-Transport-Security is not set.
+- **header-nosniff** — http://127.0.0.1:8765/projects/server-room-internship/: X-Content-Type-Options is not set.
+- **header-referrer** — http://127.0.0.1:8765/projects/server-room-internship/: Referrer-Policy is not set.
+- **header-csp** — http://127.0.0.1:8765/projects/server-room-internship/: Content-Security-Policy is not set.
