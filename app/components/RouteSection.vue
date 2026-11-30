@@ -2,7 +2,7 @@
 // Each route connects one project to the areas it used. Wording comes from the resume and project data only.
 const routes = [
   { code: '01', title: 'site-health-checker', areas: ['Python', 'HTTP', 'Accessibility'], color: '#6FF0C8' },
-  { code: '02', title: 'Server-room internship', areas: ['Networking', 'Linux', 'Monitoring'], color: '#FF7A2F' },
+  { code: '02', title: 'Server-room internship', areas: ['Networking', 'Monitoring'], color: '#FF7A2F' },
   { code: '03', title: 'IoT pentester capstone', areas: ['Computer security', 'IoT'], color: '#F0285F' },
 ]
 </script>
