@@ -6,8 +6,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <main>
-    <h1 class="mt-12 max-w-xl font-display text-4xl font-medium text-ink">About</h1>
+  <main class="px-8 pt-28">
+    <h1 class="max-w-xl font-display text-4xl font-medium text-ink">About</h1>
     <!-- Draft wording built only from the resume; the user edits it. -->
     <div class="mt-6 max-w-xl space-y-4 text-base leading-relaxed">
       <p>Bachelor of Computer Engineering (2021 to 2025), with coursework in computer security, network engineering, and operating systems.</p>
