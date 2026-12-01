@@ -1,6 +1,6 @@
 # Design notes
 
-Status: visual direction decided by the user (mockups reviewed 2026-11-30). Entries marked "call" are assistant decisions, open to change.
+Status: visual direction decided by the user (mockups reviewed 2026-11-30). Entries marked "call" are provisional and open to change.
 
 ## Direction
 Flat-vector interface graphics in the style of late-90s and 2000s game UI sheets, taken from the user's reference board. The grammar is borrowed; no logos, characters, or artwork from the reference games are reused or imitated.
