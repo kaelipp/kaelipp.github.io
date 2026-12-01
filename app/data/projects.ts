@@ -18,7 +18,50 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  { code: '01', slug: 'site-health-checker', title: 'site-health-checker', summary: 'Python tool that audits links, headers, and accessibility' },
+  {
+    code: '01',
+    slug: 'site-health-checker',
+    title: 'site-health-checker',
+    summary: 'Python tool that audits links, headers, and accessibility',
+    study: {
+      meta: 'Python command-line tool, 2026. Runs locally and only reads pages.',
+      sections: [
+        {
+          heading: 'What it is',
+          text: 'A small, read-only Python tool that reviews a few pages of a website and lists opportunities to improve, ordered by priority. It runs from the command line, and a minimal local API wraps the same code.',
+        },
+        {
+          heading: 'What it checks',
+          items: [
+            'Page title and meta description.',
+            'Images without alt text.',
+            'Heading structure: missing or repeated H1, skipped levels.',
+            'Viewport settings that block pinch-zoom.',
+            'Links with no readable name.',
+            'Broken links and redirect loops.',
+            'Mixed http and https content.',
+            'Missing security headers and TLS certificate expiry.',
+          ],
+        },
+        {
+          heading: 'How it behaves',
+          text: 'One request per second per host, at most 10 pages per run, at most 5 redirect hops, same-site links only. It never changes anything on a site. The report phrases findings as opportunities and states the page and the change to make.',
+        },
+        {
+          heading: 'Testing',
+          text: "62 automated tests, run against a small local test server, so no real site is contacted. A script also runs the tool on this portfolio's own pages and fails when a high-priority finding appears.",
+        },
+        {
+          heading: 'Limits',
+          items: [
+            'The link-name check flags links with no text at all. Vague text such as "click here" passes.',
+            'Pages are read as plain HTML with no JavaScript run, so content added by scripts is not seen.',
+            'The local API fetches any address it is given, so it is not deployed anywhere public.',
+          ],
+        },
+      ],
+    },
+  },
   {
     code: '02',
     slug: 'server-room-internship',
