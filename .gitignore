@@ -5,3 +5,5 @@ node_modules/
 .output/
 .venv/
 private/
+dist
+selfcheck.md
