@@ -12,8 +12,8 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1
 
-PYTHONPATH="$CHECKER" python3 -m shc.cli "http://127.0.0.1:$PORT/" "http://127.0.0.1:$PORT/about/" "http://127.0.0.1:$PORT/projects/iot-pentester/" "http://127.0.0.1:$PORT/projects/server-room-internship/" "http://127.0.0.1:$PORT/projects/site-health-checker/" \
-  --min-interval 0 --out selfcheck.md
+PYTHONPATH="$CHECKER" python3 -m shc.cli "http://127.0.0.1:$PORT/" "http://127.0.0.1:$PORT/about/" "http://127.0.0.1:$PORT/projects/iot-pentester/" "http://127.0.0.1:$PORT/projects/server-room-internship/" "http://127.0.0.1:$PORT/projects/site-health-checker/" "http://127.0.0.1:$PORT/projects/wordpress-maintenance/" \
+  --min-interval 0 --max-pages 8 --out selfcheck.md
 cat selfcheck.md
 
 if grep -q "^## High priority" selfcheck.md; then

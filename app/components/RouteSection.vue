@@ -4,6 +4,7 @@ const routes = [
   { code: '01', title: 'site-health-checker', areas: ['Python', 'HTTP', 'Accessibility'], color: '#6FF0C8' },
   { code: '02', title: 'Server-room internship', areas: ['Networking', 'Monitoring'], color: '#FF7A2F' },
   { code: '03', title: 'IoT pentester capstone', areas: ['Computer security', 'IoT'], color: '#F0285F' },
+  { code: '04', title: 'WordPress maintenance', areas: ['WordPress', 'Content publishing', 'SEO'], color: '#B9DDF4' },
 ]
 </script>
 

@@ -139,4 +139,36 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    code: '04',
+    slug: 'wordpress-maintenance',
+    title: 'wordpress maintenance',
+    summary: 'Content publishing and search optimization',
+    study: {
+      meta: 'Remote contract, 2024. Content publishing for Travelxplore.id.',
+      sections: [
+        {
+          heading: 'What it was',
+          text: 'A 2024 remote contract maintaining Travelxplore.id, a travel website built on WordPress. The site carried articles such as press releases and travel promotions.',
+        },
+        {
+          heading: 'Work',
+          items: [
+            'Articles published through WordPress, in the manner of blogging, usually on instruction.',
+            'Attendance at press conferences, where the press release document was received.',
+            'Photos supplied at times and taken personally at others.',
+            'Some articles written independently.',
+          ],
+        },
+        {
+          heading: 'Search optimization',
+          text: 'The Yoast plugin was used to enter target keywords, edit the slug and the description, and preview how a page would look in search results. Google search operators such as allintitle, which returns only pages with a given keyword in their title tag, were also learned.',
+        },
+        {
+          heading: 'Limits',
+          text: 'The work was content publishing. It did not include back-end work such as theme, plugin, or server changes.',
+        },
+      ],
+    },
+  },
 ]
