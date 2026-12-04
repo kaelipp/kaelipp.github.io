@@ -83,6 +83,9 @@ const microcopy = [serial(3, Number(project.code)), `node: projects_${project.co
             </li>
           </ul>
         </section>
+        <!-- Split-rings emblem in the project's route colour, under the results panel (or at the top when there is none).
+             Same margins as the panel, so their left edges line up. From 1024px wide, like the dot field. -->
+        <SpinEmblem :color="project.color" class="relative hidden w-44 lg:m-4 lg:block xl:m-8 xl:w-56" />
       </div>
     </div>
   </main>

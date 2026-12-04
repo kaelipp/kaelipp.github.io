@@ -124,6 +124,8 @@ const contacts = [
             </li>
           </ul>
         </section>
+        <!-- Split-rings emblem in About's orange, under the contact panel, as on the project pages. -->
+        <SpinEmblem color="#FF7A2F" class="relative hidden w-44 lg:m-4 lg:block xl:m-8 xl:w-56" />
       </div>
     </div>
   </main>
