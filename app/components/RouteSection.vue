@@ -13,7 +13,7 @@ const routes = [
     <!-- Diagonal cut joining the light hero to the dark section -->
     <div class="h-10 bg-night" style="clip-path: polygon(0 100%, 100% 0, 100% 100%, 0 100%)" aria-hidden="true" />
     <div class="flex-1 bg-night px-8 pb-14 pt-4 text-[#E6F2FB]">
-      <h2 id="areas-heading" class="inline-block rounded-md bg-sky px-3 py-1.5 font-display text-lg font-medium text-ink">
+      <h2 id="areas-heading" class="inline-block rounded-md bg-sky px-3 py-1.5 font-display text-base font-normal text-ink">
         Projects and the areas they touch
       </h2>
       <ul class="mt-8 space-y-6">

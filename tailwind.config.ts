@@ -15,7 +15,7 @@ export default {
         mint: '#6FF0C8',
       },
       fontFamily: {
-        display: ['"Archivo Variable"', 'sans-serif'],
+        display: ['Michroma', 'sans-serif'],
         sans: ['"IBM Plex Sans"', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
