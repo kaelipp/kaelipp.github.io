@@ -6,13 +6,31 @@ export interface StudySection {
   items?: string[]
 }
 
+// One cell of the spec band at the top of a project page: a short label and its value.
+export interface SpecRow {
+  label: string
+  value: string
+}
+
+// A real "x of y" figure from the page text, drawn as a stat bar. Only counts that the text states.
+export interface Figure {
+  label: string
+  value: number
+  of: number
+  unit?: string
+}
+
 export interface Project {
   code: string
   slug: string
   title: string
   summary: string
+  // Route colour: the same colour as this project's row in the home page's navy band (RouteSection.vue).
+  color: string
   study?: {
     meta: string
+    spec: SpecRow[]
+    figures?: Figure[]
     sections: StudySection[]
   }
 }
@@ -23,8 +41,19 @@ export const projects: Project[] = [
     slug: 'site-health-checker',
     title: 'site-health-checker',
     summary: 'Python tool that audits links, headers, and accessibility',
+    color: '#6FF0C8',
     study: {
       meta: 'Python command-line tool, 2026. Runs locally and only reads pages.',
+      spec: [
+        { label: 'year', value: '2026' },
+        { label: 'type', value: 'Python command-line tool' },
+        { label: 'access', value: 'read-only, runs locally' },
+        { label: 'rate', value: '1 request per second per host' },
+        { label: 'scope', value: 'up to 10 pages per run' },
+        { label: 'redirects', value: 'up to 5 hops' },
+      ],
+      // Checked 2026-12-04: 62 passed.
+      figures: [{ label: 'automated tests passing', value: 62, of: 62 }],
       sections: [
         {
           heading: 'What it is',
@@ -67,8 +96,17 @@ export const projects: Project[] = [
     slug: 'server-room-internship',
     title: 'server-room internship',
     summary: 'Monitoring, inspections, event operations',
+    color: '#FF7A2F',
     study: {
       meta: 'Network administrator internship, 2025 to 2026. Organization not named.',
+      spec: [
+        { label: 'years', value: '2025 to 2026' },
+        { label: 'type', value: 'network administrator internship' },
+        { label: 'organization', value: 'not named' },
+        { label: 'temperature log', value: 'daily, on paper' },
+        { label: 'rack cleaning', value: 'every two weeks' },
+        { label: 'events', value: 'camera operator, equipment installer' },
+      ],
       sections: [
         {
           heading: 'What it was',
@@ -106,8 +144,22 @@ export const projects: Project[] = [
     slug: 'iot-pentester',
     title: 'iot pentester capstone',
     summary: 'Team prototype, controlled test setup',
+    color: '#F0285F',
     study: {
       meta: 'Capstone prototype, Telkom University, 2025. Team of three.',
+      spec: [
+        { label: 'year', value: '2025' },
+        { label: 'university', value: 'Telkom University' },
+        { label: 'team', value: 'three people' },
+        { label: 'role', value: 'documentation and testing' },
+        { label: 'hardware', value: 'Raspberry Pi 4' },
+        { label: 'protocols', value: 'WiFi, BLE, NFC/RFID' },
+      ],
+      figures: [
+        { label: 'BLE value write', value: 9, of: 10, unit: 'attempts' },
+        { label: 'NFC card dump', value: 8, of: 10, unit: 'attempts' },
+        { label: 'NFC write to blank card', value: 7, of: 10, unit: 'attempts' },
+      ],
       sections: [
         {
           heading: 'What it is',
@@ -144,8 +196,17 @@ export const projects: Project[] = [
     slug: 'wordpress-maintenance',
     title: 'wordpress maintenance',
     summary: 'Content publishing and search optimization',
+    color: '#B9DDF4',
     study: {
       meta: 'Remote contract, 2024. Content publishing for Travelxplore.id.',
+      spec: [
+        { label: 'year', value: '2024' },
+        { label: 'type', value: 'remote contract' },
+        { label: 'site', value: 'Travelxplore.id' },
+        { label: 'platform', value: 'WordPress' },
+        { label: 'search tools', value: 'Yoast plugin, Google search operators' },
+        { label: 'scope', value: 'content publishing, no back-end work' },
+      ],
       sections: [
         {
           heading: 'What it was',
