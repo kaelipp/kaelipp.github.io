@@ -22,21 +22,11 @@ const CARD_GAP = 220
 </script>
 
 <template>
-  <main class="flex min-h-screen flex-col">
+  <!-- overflow-hidden: the globe below reaches past the left edge of the window; this cuts it off there. -->
+  <main class="flex min-h-screen flex-col overflow-hidden">
     <!-- Hero: decorative SVG behind (HeroDecor), real content in front -->
     <section class="relative overflow-hidden bg-sky px-8 pb-24 pt-28">
       <HeroDecor />
-      <!--
-        Wire globe in the white region, between the stripe and the project cards.
-        right-[336px] = 32px page padding + 280px card column + 24px gap, so it never touches the cards.
-        The width grows with the window (40vw - 300px), from 200px up to 360px, so it stays clear of the diagonal stripe.
-        Shown from 1280px wide (xl); on narrower screens the white region is too thin for it.
-      -->
-      <WireframeObject
-        :shape="globe"
-        class="absolute right-[336px] top-1/2 hidden -translate-y-1/2 xl:block"
-        style="width: clamp(200px, 40vw - 300px, 360px)"
-      />
       <div class="relative z-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_280px]">
         <div class="max-w-xl">
           <p class="font-mono text-xs">role / network and web operations</p>
@@ -44,13 +34,14 @@ const CARD_GAP = 220
           <h1 class="mt-3 font-display text-2xl font-normal leading-tight text-ink md:text-3xl">
             Computer engineer for networks, servers, and the sites on them
           </h1>
-          <!-- Decorative loading-bar motif; carries no claim. On first view the orange part fills from empty. -->
-          <div class="mt-5 flex items-center gap-3 font-mono text-xs" aria-hidden="true">
+          <!-- Decorative loading-bar motif; carries no claim. On first view the orange part fills from empty.
+               w-fit bg-sky: a sky patch exactly as wide as the row, so the globe's rings pass behind "ld", not through it. -->
+          <div class="mt-5 flex w-fit items-center gap-3 bg-sky font-mono text-xs" aria-hidden="true">
             <span>ld</span>
             <span class="inline-block h-2 w-32 bg-white"><span class="block h-full w-4/5 bg-accent" :class="{ 'ld-fill': intro }" /></span>
           </div>
-          <!-- Decorative micro-text: states no facts, hidden from screen readers -->
-          <p class="mt-6 font-mono text-[11px] leading-relaxed text-ink/70" aria-hidden="true">
+          <!-- Decorative micro-text: states no facts, hidden from screen readers. Sky patch as above, for the globe's rings. -->
+          <p class="mt-6 w-fit bg-sky font-mono text-[11px] leading-relaxed text-ink/70" aria-hidden="true">
             <TypeLines :play="intro" :lines="[serial(1, 0, 1), 'sys.profile / rev 2026.12', 'node: portfolio_01 | grid: 8 x 12']" />
           </p>
         </div>
@@ -70,7 +61,22 @@ const CARD_GAP = 220
         </section>
       </div>
     </section>
-    <RouteSection />
+    <!--
+      Wire globe in the bottom-left corner of the blue hero, so only its top-right quarter shows.
+      Its centre sits where the navy band's slanted edge meets the left side of the window:
+      left-0, and top-10 (40px, the height of that slanted strip). The two translate classes move the globe
+      back by half its own size, so that point is its centre. The left half is cut off by the window edge,
+      and the bottom half is covered by the navy band, which is drawn on top because it comes later
+      in the page and is also positioned (`relative`).
+      Size: 720px wide (globe radius 243px). The globe's edge reaches the bottom of the serial text and the
+      outer orbit ring reaches the ld row; both rows have a sky patch behind them (above), so the lines pass
+      behind the text. The headline stays clear.
+      Shown from 1024px wide (lg); on narrower screens the headline wraps further down into this corner.
+    -->
+    <div class="relative flex flex-1 flex-col">
+      <WireframeObject :shape="globe" class="absolute left-0 top-10 hidden w-[720px] -translate-x-1/2 -translate-y-1/2 lg:block" />
+      <RouteSection class="relative" />
+    </div>
   </main>
 </template>
 
