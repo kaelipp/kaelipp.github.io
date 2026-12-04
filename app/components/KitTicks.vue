@@ -3,10 +3,18 @@
 // Each tick is a small box with only two of its borders drawn, so it keeps its exact size at any screen width
 // (the home page's SVG brackets stretch instead).
 // offset: distance from the parent's edges in px; negative puts the ticks outside the parent, positive inside.
+// corners: 'all', 'top', or a list of the corners wanted, e.g. ['top-left', 'top-right', 'bottom-right'].
+type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 const props = withDefaults(
-  defineProps<{ size?: number; offset?: number; weight?: number; corners?: 'all' | 'top' }>(),
+  defineProps<{ size?: number; offset?: number; weight?: number; corners?: 'all' | 'top' | Corner[] }>(),
   { size: 10, offset: -12, weight: 1.5, corners: 'all' },
 )
+
+function wanted(y: 'top' | 'bottom', x: 'left' | 'right') {
+  if (props.corners === 'all') return true
+  if (props.corners === 'top') return y === 'top'
+  return props.corners.includes(`${y}-${x}`)
+}
 
 const ticks = computed(() => {
   const all = [
@@ -16,7 +24,7 @@ const ticks = computed(() => {
     { y: 'bottom', x: 'right' },
   ] as const
   return all
-    .filter((c) => props.corners === 'all' || c.y === 'top')
+    .filter((c) => wanted(c.y, c.x))
     .map((c) => ({
       key: `${c.y}-${c.x}`,
       style: {
