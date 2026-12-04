@@ -2,6 +2,7 @@
 // Route tracks: one thick navy track per project card. Each comes out from under the orange stripe, bends once at
 // 45 degrees, and ends in a square of the project's route colour just left of its card. White chevrons crawl along
 // each track toward the card in groups of three, and a thin side line follows each track on the outside of the fan.
+// A small label (rt.01 to rt.04) sits at the start of each track.
 // Decoration only: hidden from screen readers, and the crawl is off with reduced motion.
 const props = defineProps<{
   cards: HTMLElement | null // the element holding the project cards (each card is an <article>)
@@ -110,9 +111,18 @@ const tracks = computed(() =>
       for (let j = 0; j < GROUP_SIZE; j++) marks.push((g * every + j * GROUP_STEP) / length)
     }
 
+    // Label "rt.01" to "rt.04": just right of the stripe, on the inner side of the fan (the side line is on the outer side).
+    // Inner side: below the upper tracks, above the lower ones; the track is 10 px thick and the label 9 px tall.
+    const labelTop = rise < 0 ? sideY + 9 : sideY - 18
+    const label = {
+      text: `rt.${String(i + 1).padStart(2, '0')}`,
+      style: { left: `${stripeAt(labelTop) + 18}px`, top: `${labelTop}px` },
+    }
+
     return {
       d,
       marks,
+      label,
       side: sideLine(sideY, y, rise, turnX, bendX, endX),
       seconds: length / SPEED,
       color: props.colors[i] ?? '#FFFFFF',
@@ -158,6 +168,7 @@ const tracks = computed(() =>
         class="chev"
         :style="{ offsetPath: `path('${t.d}')`, '--f': f, '--t': `${t.seconds}s` }"
       />
+      <span class="absolute whitespace-nowrap font-mono text-[9px] leading-none text-ink/70" :style="t.label.style">{{ t.label.text }}</span>
       <!-- Square in the route colour; drawn last, so the chevrons slide under it at the end of the track. -->
       <span class="absolute border-2 border-ink" :style="{ ...t.square, width: `${SQUARE}px`, height: `${SQUARE}px`, background: t.color }" />
     </div>
