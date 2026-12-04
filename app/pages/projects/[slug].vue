@@ -31,37 +31,15 @@ const microcopy = [serial(3, Number(project.code)), `node: projects_${project.co
     <!-- Page corner brackets, top left and top right, like the home page's -->
     <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
 
-    <!-- Spec band: full width, navy, with the same diagonal top edge as the home page's navy band. -->
-    <section aria-labelledby="project-title">
-      <div class="h-8 bg-night" style="clip-path: polygon(0 100%, 100% 0, 100% 100%, 0 100%)" aria-hidden="true" />
-      <!--
-        From 1024px (lg): number | title, with the spec cells on a row below.
-        From 1280px (xl): number | title | spec cells, all on one row.
-      -->
-      <div class="grid gap-x-10 gap-y-6 bg-night px-8 pb-8 pt-2 text-[#E6F2FB] lg:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,34rem)]">
-        <!-- Big number in the project's route colour, with the route bar from the home page under it. Decoration only. -->
-        <div aria-hidden="true">
-          <span class="block font-display text-5xl leading-none md:text-7xl" :style="{ color: project.color }">{{ project.code }}</span>
-          <span class="mt-4 block h-1.5 w-16 rounded-full" :style="{ background: project.color }" />
-        </div>
-        <div class="self-end">
-          <h1 id="project-title" class="font-display text-3xl font-normal leading-tight text-white">{{ project.title }}</h1>
-          <!-- Selector: previous and next project, like a "team 1 / 8" picker. -->
-          <nav aria-label="Other projects" class="mt-4 flex items-center gap-2 font-mono text-xs">
-            <NuxtLink :to="`/projects/${prev.slug}`" :aria-label="`Previous project: ${prev.title}`" class="sel">&lsaquo;</NuxtLink>
-            <span>case {{ project.code }} / {{ total }}</span>
-            <NuxtLink :to="`/projects/${next.slug}`" :aria-label="`Next project: ${next.title}`" class="sel">&rsaquo;</NuxtLink>
-          </nav>
-        </div>
-        <!-- Spec cells: label above value, three per row, each under a thin rule. -->
-        <dl class="grid grid-cols-2 gap-x-6 gap-y-3 self-end sm:grid-cols-3 lg:col-span-2 xl:col-span-1">
-          <div v-for="row in project.study.spec" :key="row.label" class="border-t border-[#2E4A6B] pt-1.5">
-            <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-chip">{{ row.label }}</dt>
-            <dd class="mt-0.5 text-sm leading-snug">{{ row.value }}</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
+    <!-- Spec band (PageBand.vue): number and bar in the project's route colour, title, spec cells. -->
+    <PageBand :number="project.code" :color="project.color" :title="project.title" :cells="project.study.spec">
+      <!-- Selector: previous and next project, like a "team 1 / 8" picker. -->
+      <nav aria-label="Other projects" class="mt-4 flex items-center gap-2 font-mono text-xs">
+        <NuxtLink :to="`/projects/${prev.slug}`" :aria-label="`Previous project: ${prev.title}`" class="sel">&lsaquo;</NuxtLink>
+        <span>case {{ project.code }} / {{ total }}</span>
+        <NuxtLink :to="`/projects/${next.slug}`" :aria-label="`Next project: ${next.title}`" class="sel">&rsaquo;</NuxtLink>
+      </nav>
+    </PageBand>
 
     <!--
       Below the band. From 1024px (lg): text column on the left, dot field on the right.
