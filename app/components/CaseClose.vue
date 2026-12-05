@@ -9,9 +9,14 @@ defineProps<{ prev: { slug: string; title: string }; next: { slug: string; title
 
 <template>
   <nav aria-label="After this case" class="font-mono text-xs text-ink">
-    <div class="h-0.5 bg-ink" aria-hidden="true" />
-    <!-- From 768 px: three columns, the outer two equal, so the middle link sits in the exact centre. -->
-    <div class="mt-3 flex flex-col items-start gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-8">
+    <!-- The rule. From 1280 px the case page's band (CaseBand.vue) runs along here instead, so the rule hides. -->
+    <div data-close-rule class="h-0.5 bg-ink xl:hidden" aria-hidden="true" />
+    <!--
+      From 768 px: three columns, the outer two equal, so the middle link sits in the exact centre.
+      pt-3 (padding, not margin): when the rule is hidden this row comes first, and a first child's top margin would
+      pass through the bar's top edge and move the whole bar down 12 px; padding stays inside.
+    -->
+    <div class="flex pt-3 flex-col items-start gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-8">
       <NuxtLink :to="`/projects/${prev.slug}`" class="flex items-center gap-2 md:justify-self-start">
         <span class="key" aria-hidden="true">&lsaquo;</span>
         <span class="underline underline-offset-2">previous: {{ prev.title }}</span>

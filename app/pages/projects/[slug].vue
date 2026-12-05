@@ -60,50 +60,63 @@ const drawing = drawings[project.slug]
     />
 
     <!--
-      Below the bar. From 1024px (lg): text column on the left, drawing panel on the right.
-      Narrower screens: one column; the drawing panel comes first, before the facts and the text.
+      Band area: from the title bar's foot to the closing bar's top. From 1280 px (xl) the band (CaseBand.vue) fills it:
+      down the right side, round a bend, along the foot. Its length is this box's height, so the page layout sets it.
+      Bottom padding from 1280 px: 56 px between the end of the text and the band's foot, then the 48 px foot.
     -->
-    <div class="flex flex-col gap-10 px-8 pt-14 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-20">
-      <div>
-        <!--
-          Facts list, then the sections. Corner ticks frame the block; the rail runs down the sections' left side with
-          a dot at each heading.
-        -->
-        <div class="relative">
-          <KitTicks />
-          <CaseFacts :rows="project.study.spec" class="mb-10" />
-          <KitRail class="space-y-8">
-            <section v-for="s in project.study.sections" :key="s.heading">
-              <KitHeading node>{{ s.heading }}</KitHeading>
-              <p v-if="s.text" class="mt-3 text-base leading-relaxed">{{ s.text }}</p>
-              <ul v-if="s.items" class="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed">
-                <li v-for="item in s.items" :key="item">{{ item }}</li>
-              </ul>
-            </section>
-          </KitRail>
-        </div>
-      </div>
+    <div class="relative xl:pb-[104px]">
+      <CaseBand :color="project.color" :number="project.code" />
 
       <!--
-        Drawing panel (CasePanel.vue). From 1024px it stays in view while the text scrolls (sticky, 112 px from the top)
-        and its height is what the window has left below the bar on first view, so it is fully in view from the start
-        and never taller than the window. The bar is one row from 1280px and taller below that, hence two heights.
+        Below the bar. From 1024px (lg): text column on the left, drawing panel on the right.
+        Narrower screens: one column; the drawing panel comes first, before the facts and the text.
+        Right padding from 1280 px: 96 px = the 32 px page margin, the band's 48 px and a 16 px gap before the panel.
       -->
-      <div class="order-first lg:sticky lg:top-28 lg:order-none lg:flex lg:h-[calc(100vh-23rem)] lg:flex-col lg:self-start xl:h-[calc(100vh-19.5rem)]">
-        <CasePanel
-          :code="project.code"
-          :caption="project.study.figure.caption"
-          :color="project.color"
-          :figures="project.study.figures"
-          class="lg:h-full"
-        >
-          <component :is="drawing" :alt="project.study.figure.alt" />
-        </CasePanel>
+      <div class="flex flex-col gap-10 px-8 pt-14 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-20 xl:pr-24">
+        <div>
+          <!--
+            Facts list, then the sections. Corner ticks frame the block; the rail runs down the sections' left side with
+            a dot at each heading.
+          -->
+          <div class="relative">
+            <KitTicks />
+            <CaseFacts :rows="project.study.spec" class="mb-10" />
+            <KitRail class="space-y-8">
+              <section v-for="s in project.study.sections" :key="s.heading">
+                <KitHeading node>{{ s.heading }}</KitHeading>
+                <p v-if="s.text" class="mt-3 text-base leading-relaxed">{{ s.text }}</p>
+                <ul v-if="s.items" class="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed">
+                  <li v-for="item in s.items" :key="item">{{ item }}</li>
+                </ul>
+              </section>
+            </KitRail>
+          </div>
+        </div>
+
+        <!--
+          Drawing panel (CasePanel.vue). From 1024px it stays in view while the text scrolls (sticky, 112 px from the top)
+          and its height is what the window has left below the bar on first view, so it is fully in view from the start
+          and never taller than the window. The bar is one row from 1280px and taller below that, hence two heights.
+        -->
+        <div class="order-first lg:sticky lg:top-28 lg:order-none lg:flex lg:h-[calc(100vh-23rem)] lg:flex-col lg:self-start xl:h-[calc(100vh-19.5rem)]">
+          <CasePanel
+            :code="project.code"
+            :caption="project.study.figure.caption"
+            :color="project.color"
+            :figures="project.study.figures"
+            class="lg:h-full"
+          >
+            <component :is="drawing" :alt="project.study.figure.alt" />
+          </CasePanel>
+        </div>
       </div>
     </div>
 
-    <!-- Closing bar (CaseClose.vue): below both columns, across the page width; the page ends 64 px under it. -->
-    <CaseClose :prev="prev" :next="next" class="mt-16 px-8" />
+    <!--
+      Closing bar (CaseClose.vue): below both columns, across the page width; the page ends 64 px under it.
+      From 1280 px it sits right under the band's foot (no top margin), which takes the place of its navy rule.
+    -->
+    <CaseClose :prev="prev" :next="next" class="mt-16 px-8 xl:mt-0" />
   </main>
 </template>
 
