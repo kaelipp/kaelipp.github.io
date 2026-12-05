@@ -40,7 +40,7 @@ export const projects: Project[] = [
     code: '01',
     slug: 'site-health-checker',
     title: 'site-health-checker',
-    summary: 'Python tool that audits links, headers, and accessibility',
+    summary: 'Reads a few pages of a website and lists what to fix first',
     color: '#6FF0C8',
     study: {
       meta: 'Python command-line tool, 2026. Runs locally and only reads pages.',
@@ -95,7 +95,7 @@ export const projects: Project[] = [
     code: '02',
     slug: 'server-room-internship',
     title: 'server-room internship',
-    summary: 'Monitoring, inspections, event operations',
+    summary: 'Daily running of a server room, plus work at events',
     color: '#FF7A2F',
     study: {
       meta: 'Network administrator internship, 2025 to 2026. Organization not named.',
@@ -143,7 +143,7 @@ export const projects: Project[] = [
     code: '03',
     slug: 'iot-pentester',
     title: 'iot pentester capstone',
-    summary: 'Team prototype, controlled test setup',
+    summary: 'A team-built device that tests the security of WiFi, Bluetooth and NFC cards',
     color: '#F0285F',
     study: {
       meta: 'Capstone prototype, Telkom University, 2025. Team of three.',
@@ -195,7 +195,7 @@ export const projects: Project[] = [
     code: '04',
     slug: 'wordpress-maintenance',
     title: 'wordpress maintenance',
-    summary: 'Content publishing and search optimization',
+    summary: 'Published articles on a travel website and set them up for search',
     color: '#B9DDF4',
     study: {
       meta: 'Remote contract, 2024. Content publishing for Travelxplore.id.',

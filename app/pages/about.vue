@@ -48,7 +48,7 @@ const contacts = [
 </script>
 
 <template>
-  <main class="relative pb-16 pt-24">
+  <main id="content" class="relative pb-16 pt-32 sm:pt-24">
     <!-- Page corner brackets, top left and top right, like the home page's -->
     <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
 
@@ -114,7 +114,7 @@ const contacts = [
             <TypeLines :play="false" :lines="[serial(2), 'sys.profile / rev 2026.12', 'node: about_02 | grid: 8 x 12']" />
           </DotField>
         </div>
-        <section class="relative rounded-lg border-2 border-ink bg-white p-4 lg:m-4 lg:max-w-md xl:m-8">
+        <section id="contact" class="relative scroll-mt-6 rounded-lg border-2 border-ink bg-white p-4 lg:m-4 lg:max-w-md xl:m-8">
           <KitHeading>contact</KitHeading>
           <ul class="mt-4 space-y-2 font-mono text-xs">
             <li v-for="c in contacts" :key="c.label" class="flex justify-between gap-4 border-b border-ink/15 pb-1.5">

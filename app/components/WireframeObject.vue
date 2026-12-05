@@ -18,6 +18,8 @@ const props = withDefaults(
     startAngle?: number
     ink?: string
     accent?: string
+    /** Optional name of a shared value (useState) that receives the turning angle in whole degrees, 0 to 359. */
+    report?: string
   }>(),
   { turnSeconds: 60, tilt: 22, startAngle: 35, ink: '#10243D', accent: '#FF7A2F' },
 )
@@ -92,12 +94,22 @@ function draw(angle: number): Frame {
 let angle = props.startAngle * DEG
 const frame = shallowRef(draw(angle))
 
-// Animation: runs only while the object is on screen, the tab is visible, and the visitor has not asked for reduced motion.
+// Shared angle (only when `report` names one): other parts of the page, such as the home page's micro-text and dial,
+// read it. It changes only when the whole-degree value changes, about six times a second at one turn per minute.
+const reported = props.report ? useState<number>(props.report, () => props.startAngle) : null
+function share() {
+  if (!reported) return
+  const deg = ((Math.round(angle / DEG) % 360) + 360) % 360
+  if (deg !== reported.value) reported.value = deg
+}
+
+// Animation: runs only while the object is on screen, the tab is visible, and motion is allowed
+// (useMotionOk.ts: the device's reduce-motion setting and the header's motion switch).
 const el = ref<SVGSVGElement | null>(null)
 let raf = 0
 let last = 0
 let onScreen = true
-let reduceMotion: MediaQueryList | null = null
+const motion = useMotionOk()
 let observer: IntersectionObserver | null = null
 
 function tick(now: number) {
@@ -107,10 +119,11 @@ function tick(now: number) {
   last = now
   angle += (dt / 1000) * ((2 * Math.PI) / props.turnSeconds)
   frame.value = draw(angle)
+  share()
 }
 
 function update() {
-  const run = onScreen && !document.hidden && !reduceMotion?.matches
+  const run = onScreen && !document.hidden && motion.value
   if (run && !raf) {
     last = 0
     raf = requestAnimationFrame(tick)
@@ -120,22 +133,21 @@ function update() {
   }
 }
 
+watch(motion, update)
 onMounted(() => {
-  reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reduceMotion.addEventListener('change', update)
   document.addEventListener('visibilitychange', update)
   observer = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting
     update()
   })
   if (el.value) observer.observe(el.value)
+  share() // a new globe starts at its starting angle; the shared value may still hold the last page's angle
   update()
 })
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   raf = 0
-  reduceMotion?.removeEventListener('change', update)
   document.removeEventListener('visibilitychange', update)
   observer?.disconnect()
 })

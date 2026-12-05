@@ -10,6 +10,14 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       title: 'Portfolio',
       meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+      // Motion switch (header): before the page is drawn, mark the page root if the visitor switched motion off on an
+      // earlier visit, so nothing starts moving first. "try": reading storage can be blocked; the page then moves as normal.
+      script: [
+        {
+          innerHTML:
+            "try{if(localStorage.getItem('motion')==='off')document.documentElement.dataset.motion='off'}catch(e){}",
+        },
+      ],
     },
   },
 })

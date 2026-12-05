@@ -10,11 +10,13 @@ const props = defineProps<{
   introAt?: number[] // during the load sequence: when each card's number chip lights up (ms); the track lights with it
 }>()
 
-// Track shape, in pixels.
-const RISE = [-40, -40, 40, 40] // how far the left part of each track sits above (-) or below (+) its card's middle: a fan
-const RUN = [48, 64, 64, 48] // straight piece between the bend and the square; outer tracks bend nearer the cards
-const GAP = 6 // space between the square and the card (the card grows 4% on hover and must not cover the square)
-const SQUARE = 14
+// Track shape, in pixels. The numbers live in hero-geometry.ts (TRACK), because the colour bands' labels keep clear
+// of the tracks and need the same numbers.
+//   RISE    how far the left part of each track sits above (-) or below (+) its card's middle: a fan
+//   RUN     straight piece between the bend and the square; outer tracks bend nearer the cards
+//   GAP     space between the square and the card (the card grows 4% on hover and must not cover the square)
+//   SQUARE  the square's size
+const { RISE, RUN, GAP, SQUARE } = TRACK
 // The orange stripe's right edge, as a share of the width, at the top and the bottom (HeroDecor.vue: 650 and 390 of 1000).
 const STRIPE_TOP = 0.65
 const STRIPE_BOTTOM = 0.39
@@ -29,6 +31,10 @@ const SPEED = 20
 const SIDE_OFFSET = 12
 const SIDE_LEAD = 100
 const SIDE_END_GAP = 12
+
+// Load sequence: the tracks are drawn only after the cards are measured, so their waits count from the start of the
+// load sequence (useIntroClock.ts), the same 0 ms as the cards' own animations, not from the moment they appear.
+const clock = useIntroClock()
 
 // Measured on the page: this layer's size, and where each card starts (left edge, middle height), from the layer's top-left.
 const root = ref<HTMLElement | null>(null)
@@ -49,7 +55,8 @@ function measure() {
   })
 }
 
-// Measure again whenever the layer or the card list changes size (window resized, fonts loaded, text wrapped).
+// Measure again whenever the layer, the card list or any card changes size (window resized, fonts loaded, text wrapped,
+// a card opening its summary). Each card is watched too: when one opens, the list keeps its height, but the cards move.
 let observer: ResizeObserver | undefined
 watch(
   () => props.cards,
@@ -59,6 +66,7 @@ watch(
     observer = new ResizeObserver(measure)
     observer.observe(root.value)
     observer.observe(cards)
+    cards.querySelectorAll('article').forEach((card) => observer!.observe(card))
   },
   { immediate: true, flush: 'post' },
 )
@@ -148,7 +156,7 @@ const tracks = computed(() =>
       :key="i"
       class="absolute inset-0"
       :class="{ intro: introAt }"
-      :style="introAt ? { '--at': `${introAt[i] ?? 0}ms` } : undefined"
+      :style="introAt ? { '--at': clock.wait(introAt[i] ?? 0) } : undefined"
     >
       <svg class="absolute inset-0 h-full w-full overflow-visible">
         <path :d="t.d" fill="none" stroke="#10243D" stroke-width="10" stroke-linejoin="miter" />

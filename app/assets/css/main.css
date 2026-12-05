@@ -9,3 +9,26 @@ html {
   color: #10243d;
   background: #66b1e0;
 }
+
+/*
+  Keyboard focus, on every link and button: a 3px navy outline, 2px away from the element, with a 2px white ring filling
+  that gap (box-shadow). The navy shows on sky blue and white; the white ring shows on the navy sections.
+  :focus-visible is the browser's "focused by keyboard" state, so a mouse click does not draw it.
+*/
+:focus-visible {
+  outline: 3px solid #10243d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/*
+  Header motion switch off (MotionSwitch.vue, useMotionOk.ts): every CSS animation and transition on the page stops.
+  Parts that were waiting to appear in the load sequence show at once, in their final state.
+  !important: these rules must win over every component's own animation rules.
+*/
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

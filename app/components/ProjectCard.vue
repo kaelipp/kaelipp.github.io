@@ -2,12 +2,15 @@
 // "props" are the inputs a parent passes in: <ProjectCard code="01" title="..." summary="..." />
 // `to` is optional (the "?"): when a project has a case-study page, the card becomes a link to it.
 // `introAt` is optional too: when set, the card switches on like an old neon sign, starting that many milliseconds after page load.
+// `open`: the card is highlighted (under the mouse, reached with the Tab key, or on a phone the card in the middle of
+// the screen). The page decides; the card then makes room under its title and the summary fades in.
 const props = defineProps<{
   code: string
   title: string
   summary: string
   to?: string
   introAt?: number
+  open?: boolean
 }>()
 
 // Neon order: the outline flickers first, the number chip switches on 340 ms later, the text 120 ms after that.
@@ -25,7 +28,7 @@ const introStyle = computed(() =>
   -->
   <article
     class="relative rounded-lg border-2 border-ink bg-white p-3 text-sm"
-    :class="{ 'card--link': to, intro: introAt !== undefined }"
+    :class="{ 'card--link': to, intro: introAt !== undefined, open }"
     :style="introStyle"
   >
     <!-- text-ink is set on the chip itself so the number stays navy when the card text turns white on hover. -->
@@ -37,10 +40,19 @@ const introStyle = computed(() =>
     <NuxtLink
       v-if="to"
       :to="to"
-      class="card-text underline decoration-2 underline-offset-2 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+      class="card-text underline decoration-2 underline-offset-2 after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:outline-none"
     >{{ title }}</NuxtLink>
     <span v-else class="card-text">{{ title }}</span>
-    <p class="card-text summary mt-1 text-xs text-ink/80">{{ summary }}</p>
+    <!--
+      Drawer: a one-row grid whose row is 0 tall when closed and as tall as the summary when open (style below).
+      The summary stays in the page when closed (only squeezed to no height and transparent), so screen readers
+      still read it.
+    -->
+    <div class="drawer">
+      <div class="min-h-0 overflow-hidden">
+        <p class="card-text summary mt-1 text-xs text-ink/80">{{ summary }}</p>
+      </div>
+    </div>
   </article>
 </template>
 
@@ -64,11 +76,51 @@ const introStyle = computed(() =>
 .card--link:focus-within .summary {
   color: #e6f2fb;
 }
+/*
+  Keyboard focus: the same outline as everywhere else on the site (main.css), drawn around the whole card,
+  because the link inside it is stretched over the card.
+*/
+.card--link:has(:focus-visible) {
+  outline: 3px solid #10243d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/*
+  Summary drawer. A grid row set to 0fr takes no height; 1fr takes the summary's full height. Unlike a fixed
+  height, this works for a summary of any length. The cards below are pushed down while it opens.
+*/
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.open .drawer {
+  grid-template-rows: 1fr;
+}
+.summary {
+  opacity: 0;
+}
+.open .summary {
+  opacity: 1;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Only the growth is animated; the colours switch in one hard cut. */
   .card--link {
     transition: transform 120ms ease-out;
+  }
+  /*
+    Opening: the room opens over 200 ms, then the summary fades in over 200 ms (180 ms delay).
+    Closing: the summary fades out at once while the room closes.
+  */
+  .drawer {
+    transition: grid-template-rows 200ms ease-out;
+  }
+  .summary {
+    transition: opacity 120ms ease-out;
+  }
+  .open .summary {
+    transition: opacity 200ms ease-out 180ms;
   }
 
   /*

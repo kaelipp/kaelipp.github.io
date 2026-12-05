@@ -61,10 +61,10 @@ const intro = computed(() => ({ intro: props.introAt !== undefined }))
     <!-- Overline and header bar with the channel selector -->
     <g class="part" :class="intro" :style="at(300)">
       <rect x="16" y="4" width="5" height="5" fill="#10243D" />
-      <text x="26" y="10" class="font-mono" font-size="8" fill="#10243D" fill-opacity="0.7">PNL.01 / route matrix / sys 26.12</text>
+      <text x="26" y="10" class="font-mono" font-size="8" fill="#10243D" fill-opacity="0.7">PNL.01 / project lanes / sys 26.12</text>
       <polygon points="10,15 488,15 500,27 500,39 10,39" fill="#10243D" />
       <polygon points="20,23 26,27 20,31" fill="#fff" />
-      <text x="32" y="31" class="font-display" font-size="11" letter-spacing="1.2" fill="#fff">ROUTE MATRIX</text>
+      <text x="32" y="31" class="font-display" font-size="11" letter-spacing="1.2" fill="#fff">PROJECT LANES</text>
       <rect x="396" y="20" width="86" height="14" rx="3" fill="none" stroke="#B9DDF4" stroke-width="1" />
       <text x="439" y="30.5" text-anchor="middle" class="font-mono" font-size="9" fill="#B9DDF4">&#8249; CH {{ channel }}/04 &#8250;</text>
     </g>
@@ -159,6 +159,10 @@ const intro = computed(() => ({ intro: props.introAt !== undefined }))
   .part.intro {
     animation: hidden-until var(--at) step-end;
   }
+}
+/* Header motion switch off (useMotionOk.ts): main.css stops the dot; this hides it, as with reduced motion. */
+html[data-motion='off'] .pip {
+  opacity: 0;
 }
 /* The dash pattern repeats every 100 units (the lane's length); moving the offset by -100 carries the dot from start to end. */
 @keyframes run {

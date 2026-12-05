@@ -18,7 +18,9 @@ defineProps<{ intro?: boolean }>()
       <polygon points="610,0 650,0 390,600 350,600" fill="#FF7A2F" />
       <polygon points="662,0 672,0 412,600 402,600" fill="#FFFFFF" />
     </g>
-    <g fill="#FFFFFF" opacity="0.6">
+    <!-- Small white dot grid. From 1280 px wide it is replaced by an arrow of dots, drawn with the colour bands
+         (HeroBandsBlue.vue), so it shows on narrower windows only (xl:hidden). -->
+    <g class="xl:hidden" fill="#FFFFFF" opacity="0.6">
       <template v-for="row in 3" :key="row">
         <circle v-for="col in 6" :key="col" :cx="40 + col * 18" :cy="500 + row * 16" r="1.8" />
       </template>
