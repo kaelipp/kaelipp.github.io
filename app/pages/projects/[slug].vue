@@ -15,41 +15,63 @@ useSeoMeta({
   description: project.study!.meta,
 })
 
-// Previous and next project for the selector in the band. It wraps around: after the last comes the first.
+// Previous and next project for the title bar's selector and the closing bar. It wraps around: after the last comes
+// the first.
 const withPages = projects.filter((p) => p.study)
 const at = withPages.indexOf(project)
 const prev = withPages[(at - 1 + withPages.length) % withPages.length]!
 const next = withPages[(at + 1) % withPages.length]!
 
-// Micro-text for the dot field: this page's serial, its node name, and its place among the projects.
+// Number of cases, for "case NN / 04" in the title bar.
 const total = String(projects.length).padStart(2, '0')
-const microcopy = [serial(3, Number(project.code)), `node: projects_${project.code} | grid: 8 x 12`, `case ${project.code} / ${total} . . . . . .`]
+
+// The line drawing for this case, one component per case (components/CaseDrawing*.vue). Each name is written out in
+// full: Nuxt finds the component from the written name when it builds the site.
+const drawings: Record<string, ReturnType<typeof resolveComponent>> = {
+  'site-health-checker': resolveComponent('CaseDrawingRun'),
+  'server-room-internship': resolveComponent('CaseDrawingRack'),
+  'iot-pentester': resolveComponent('CaseDrawingDevice'),
+  'wordpress-maintenance': resolveComponent('CaseDrawingArticle'),
+}
+const drawing = drawings[project.slug]
 </script>
 
 <template>
-  <main v-if="project?.study" class="relative pb-16 pt-24">
+  <main v-if="project?.study" id="content" class="relative pb-16 pt-28 sm:pt-[76px]">
+    <!--
+      Top padding (on this <main>): room for the header (two rows on phones, one from 640 px) before the case squares.
+      Comments stay inside <main>: a page needs one root element for the white page change (utils/page-sheet.ts).
+    -->
     <!-- Page corner brackets, top left and top right, like the home page's -->
     <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
 
-    <!-- Spec band (PageBand.vue): number and bar in the project's route colour, title, spec cells. -->
-    <PageBand :number="project.code" :color="project.color" :title="project.title" :cells="project.study.spec">
-      <!-- Selector: previous and next project, like a "team 1 / 8" picker. -->
-      <nav aria-label="Other projects" class="mt-4 flex items-center gap-2 font-mono text-xs">
-        <NuxtLink :to="`/projects/${prev.slug}`" :aria-label="`Previous project: ${prev.title}`" class="sel">&lsaquo;</NuxtLink>
-        <span>case {{ project.code }} / {{ total }}</span>
-        <NuxtLink :to="`/projects/${next.slug}`" :aria-label="`Next project: ${next.title}`" class="sel">&rsaquo;</NuxtLink>
-      </nav>
-    </PageBand>
+    <!-- Case squares: one link per case, the current one larger (CaseSquares.vue). -->
+    <CaseSquares :current="project.code" class="mb-4 px-8" />
+
+    <!-- Title bar (CaseBar.vue): number, title, the card's plain line, the previous/next selector. -->
+    <CaseBar
+      :number="project.code"
+      :color="project.color"
+      :title="project.title"
+      :summary="project.summary"
+      :prev="prev"
+      :next="next"
+      :total="total"
+    />
 
     <!--
-      Below the band. From 1024px (lg): text column on the left, dot field on the right.
-      Narrower screens: one column; the results panel (if any) comes first, before the text.
+      Below the bar. From 1024px (lg): text column on the left, drawing panel on the right.
+      Narrower screens: one column; the drawing panel comes first, before the facts and the text.
     -->
-    <div class="flex flex-col gap-10 px-8 pt-14 lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-20">
+    <div class="flex flex-col gap-10 px-8 pt-14 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-20">
       <div>
-        <!-- Sections: corner ticks frame the block, the rail runs down its left side with a dot at each heading. -->
+        <!--
+          Facts list, then the sections. Corner ticks frame the block; the rail runs down the sections' left side with
+          a dot at each heading.
+        -->
         <div class="relative">
           <KitTicks />
+          <CaseFacts :rows="project.study.spec" class="mb-10" />
           <KitRail class="space-y-8">
             <section v-for="s in project.study.sections" :key="s.heading">
               <KitHeading node>{{ s.heading }}</KitHeading>
@@ -60,49 +82,28 @@ const microcopy = [serial(3, Number(project.code)), `node: projects_${project.co
             </section>
           </KitRail>
         </div>
-        <NuxtLink to="/" class="mt-10 inline-block font-mono text-xs underline underline-offset-2">back to work</NuxtLink>
       </div>
 
-      <!-- sticky: this column stays in view while the text scrolls; self-start lets it be shorter than the row -->
-      <div
-        class="relative order-first lg:sticky lg:top-28 lg:order-none lg:h-[calc(100vh-10rem)] lg:self-start"
-        :class="{ 'hidden lg:block': !project.study.figures }"
-      >
-        <!-- The dot field fills the column behind the panel. It is decoration, so it sits in its own layer. -->
-        <div class="absolute inset-0 hidden lg:block">
-          <DotField class="h-full">
-            <TypeLines :play="false" :lines="microcopy" />
-          </DotField>
-        </div>
-        <!-- Results panel: only real "x of y" figures from the text above, drawn as stat bars. -->
-        <section v-if="project.study.figures" class="relative rounded-lg border-2 border-ink bg-white p-4 lg:m-4 lg:max-w-md xl:m-8">
-          <KitHeading>results</KitHeading>
-          <ul class="mt-4 space-y-2">
-            <li v-for="f in project.study.figures" :key="f.label">
-              <StatBar :label="f.label" :value="f.value" :of="f.of" :unit="f.unit" :color="project.color" />
-            </li>
-          </ul>
-        </section>
-        <!-- Split-rings emblem in the project's route colour, under the results panel (or at the top when there is none).
-             Same margins as the panel, so their left edges line up. From 1024px wide, like the dot field. -->
-        <SpinEmblem :color="project.color" class="relative hidden w-44 lg:m-4 lg:block xl:m-8 xl:w-56" />
+      <!--
+        Drawing panel (CasePanel.vue). From 1024px it stays in view while the text scrolls (sticky, 112 px from the top)
+        and its height is what the window has left below the bar on first view, so it is fully in view from the start
+        and never taller than the window. The bar is one row from 1280px and taller below that, hence two heights.
+      -->
+      <div class="order-first lg:sticky lg:top-28 lg:order-none lg:flex lg:h-[calc(100vh-23rem)] lg:flex-col lg:self-start xl:h-[calc(100vh-19.5rem)]">
+        <CasePanel
+          :code="project.code"
+          :caption="project.study.figure.caption"
+          :color="project.color"
+          :figures="project.study.figures"
+          class="lg:h-full"
+        >
+          <component :is="drawing" :alt="project.study.figure.alt" />
+        </CasePanel>
       </div>
     </div>
+
+    <!-- Closing bar (CaseClose.vue): below both columns, across the page width; the page ends 64 px under it. -->
+    <CaseClose :prev="prev" :next="next" class="mt-16 px-8" />
   </main>
 </template>
 
-<style scoped>
-/* Selector buttons: small outlined boxes; filled light blue on hover and keyboard focus. */
-.sel {
-  display: inline-block;
-  border: 1px solid #b9ddf4;
-  border-radius: 4px;
-  padding: 0 6px;
-  line-height: 1.5;
-}
-.sel:hover,
-.sel:focus-visible {
-  background: #b9ddf4;
-  color: #10243d;
-}
-</style>

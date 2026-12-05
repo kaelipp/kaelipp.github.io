@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Navy band at the top of a page: big number and a short bar in the page's colour, the page title (the page's h1),
-// and a set of fact cells (label above value). Used by the project pages and About.
-// The default slot sits under the title (the project pages put their previous/next selector there).
+// and a set of fact cells (label above value). Used by About; the case pages have their own title bar (CaseBar.vue).
+// The default slot sits under the title, for anything a page wants there.
 import type { SpecRow } from '~/data/projects'
 
 const props = defineProps<{ number: string; color: string; title: string; cells: SpecRow[] }>()

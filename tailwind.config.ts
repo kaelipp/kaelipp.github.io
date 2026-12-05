@@ -19,6 +19,10 @@ export default {
         sans: ['"IBM Plex Sans"', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
+      screens: {
+        // "tall:" applies to windows at least 1280 px wide and 860 px tall: room for the case drawing to grow.
+        tall: { raw: '(min-width: 1280px) and (min-height: 860px)' },
+      },
     },
   },
 } satisfies Config

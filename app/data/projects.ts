@@ -20,6 +20,13 @@ export interface Figure {
   unit?: string
 }
 
+// The line drawing in a case page's panel: its caption (shown above the panel) and a plain sentence for screen readers.
+// Both name only parts that the case text states.
+export interface CaseFigure {
+  caption: string
+  alt: string
+}
+
 export interface Project {
   code: string
   slug: string
@@ -31,6 +38,7 @@ export interface Project {
     meta: string
     spec: SpecRow[]
     figures?: Figure[]
+    figure: CaseFigure
     sections: StudySection[]
   }
 }
@@ -54,6 +62,10 @@ export const projects: Project[] = [
       ],
       // Checked 2026-12-04: 62 passed.
       figures: [{ label: 'automated tests passing', value: 62, of: 62 }],
+      figure: {
+        caption: 'one run, start to report',
+        alt: 'Diagram: up to 10 pages go through 8 checks into a report ordered by priority, at one request per second.',
+      },
       sections: [
         {
           heading: 'What it is',
@@ -107,6 +119,10 @@ export const projects: Project[] = [
         { label: 'rack cleaning', value: 'every two weeks' },
         { label: 'events', value: 'camera operator, equipment installer' },
       ],
+      figure: {
+        caption: 'one rack, inspection points',
+        alt: "Diagram: a server rack with its cables to a network switch, indicator lights and labels, beside a paper temperature log and the room's CCTV camera.",
+      },
       sections: [
         {
           heading: 'What it was',
@@ -160,6 +176,10 @@ export const projects: Project[] = [
         { label: 'NFC card dump', value: 8, of: 10, unit: 'attempts' },
         { label: 'NFC write to blank card', value: 7, of: 10, unit: 'attempts' },
       ],
+      figure: {
+        caption: 'one device, three links',
+        alt: 'Diagram: a Raspberry Pi 4 linked to three lab targets: a test WiFi network, an ESP32 BLE device and an NFC card.',
+      },
       sections: [
         {
           heading: 'What it is',
@@ -207,6 +227,10 @@ export const projects: Project[] = [
         { label: 'search tools', value: 'Yoast plugin, Google search operators' },
         { label: 'scope', value: 'content publishing, no back-end work' },
       ],
+      figure: {
+        caption: 'one article, page to search result',
+        alt: 'Diagram: a WordPress article passes through the Yoast fields for keyword, slug and description to a search-result preview.',
+      },
       sections: [
         {
           heading: 'What it was',

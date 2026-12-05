@@ -110,8 +110,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- overflow-hidden: the globe below reaches past the left edge of the window; this cuts it off there. -->
   <main id="content" class="flex min-h-screen flex-col overflow-hidden">
+    <!--
+      overflow-hidden (on this <main>): the globe below reaches past the left edge of the window; this cuts it off there.
+      Comments stay inside <main>: a page needs one root element for the white page change (utils/page-sheet.ts).
+    -->
     <!--
       Hero: at least one screen tall (min-h-screen), so the navy section starts below the fold.
       flex-col: the content sits at the top and the route plate fills the space under it.

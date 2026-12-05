@@ -34,6 +34,8 @@ const onAbout = computed(() => route.path.startsWith('/about'))
         <NuxtLink to="/about#contact" class="rounded-md bg-chip px-3 py-1 ring-1 ring-inset ring-ink">contact 03</NuxtLink>
       </nav>
     </header>
+    <!-- White sheet for the page change (PageSheet.vue): under the header, over the page. -->
+    <PageSheet />
     <!-- <slot /> is where each page's own content is placed -->
     <slot />
   </div>

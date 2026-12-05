@@ -52,7 +52,7 @@ const contacts = [
     <!-- Page corner brackets, top left and top right, like the home page's -->
     <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
 
-    <!-- Navy band (PageBand.vue), shared with the project pages. -->
+    <!-- Navy band (PageBand.vue). -->
     <PageBand number="02" color="#FF7A2F" title="About" :cells="cells" />
 
     <!--
