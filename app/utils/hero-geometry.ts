@@ -11,9 +11,13 @@ export interface Box {
   right: number
 }
 
-export interface HeroLayout {
-  w: number // hero width and height
+// A hero's size in pixels. The About page's decoration (about-geometry.ts) uses the stripe helpers below with only this.
+export interface Size {
+  w: number
   h: number
+}
+
+export interface HeroLayout extends Size {
   roleRight: number // right edge of the role line's letters
   h1Right: number // right edge of the headline's longest line (the letters, not the block)
   h1Bottom: number
@@ -38,8 +42,8 @@ const pt = (p: Pt) => `${f(p[0])} ${f(p[1])}`
 
 // The orange stripe's edges (HeroDecor.vue draws it at these shares of the width: left edge 0.61 at the top and 0.35
 // at the bottom, right edge 0.65 and 0.39), as pixels from the left at height y.
-export const stripeLeft = (L: HeroLayout, y: number) => L.w * (0.61 - 0.26 * (y / L.h))
-export const stripeRight = (L: HeroLayout, y: number) => L.w * (0.65 - 0.26 * (y / L.h))
+export const stripeLeft = (L: Size, y: number) => L.w * (0.61 - 0.26 * (y / L.h))
+export const stripeRight = (L: Size, y: number) => L.w * (0.65 - 0.26 * (y / L.h))
 
 // A line that follows a path of straight pieces at a fixed distance on its left-hand side (left as seen when walking
 // along the path, on a screen where y grows downwards). Each piece is moved sideways, and neighbouring pieces are

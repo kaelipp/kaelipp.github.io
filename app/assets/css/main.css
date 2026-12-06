@@ -66,3 +66,151 @@ html[data-motion='off'] *::after {
   animation: none !important;
   transition: none !important;
 }
+
+/*
+  Terminal moves (About's entrance, 2026-12-06): parts switch on like the screen of an old computer, in hard cuts, with
+  no easing. A component adds one class and says when, in CSS variables:
+    --at   start, in ms from the load sequence's 0 (the moment the page shows);
+    --n    characters to type (t-type, t-down: one step per character or line);
+    --ms   time per character or step;
+    --dur  length (t-flicker, t-fill-x, t-fill-y);
+    --steps number of steps (t-fill-x, t-fill-y);
+    --pad  room around an SVG line, so its stroke is not cut while it is uncovered (t-type, t-down).
+  All of them only hide and uncover (opacity, clip-path, transform): the text is in the page's HTML the whole time.
+  Not with reduced motion, and the header's motion switch stops them (rule above): everything then shows at once.
+*/
+
+/*
+  t-print: a paragraph prints line by line, each line sweeping left to right in 10 steps. Two counters do it:
+  --print-line, the line being printed (everything above it shows), and --print-col, how far along that line (0 to 1).
+  @property registers them as numbers, so the browser can step them in an animation. When no animation runs they
+  rest at 999 and 1, and the shape below covers the whole paragraph, with 8 px to spare for focus outlines.
+*/
+@property --print-line {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 999;
+}
+@property --print-col {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hidden until --at, then on in one cut. */
+  .t-on {
+    animation: t-on var(--at, 0ms) step-end;
+  }
+  /* Switches on like a sign tube catching: on, off, on, off, on. */
+  .t-flicker {
+    animation: t-flicker var(--dur, 220ms) step-end var(--at, 0ms) backwards;
+  }
+  /* Types: uncovered from the left edge, one step per character. */
+  .t-type {
+    animation: t-type calc(var(--n) * var(--ms, 14ms)) steps(var(--n), end) var(--at, 0ms) backwards;
+  }
+  /* The same downwards: uncovered from the top edge. */
+  .t-down {
+    animation: t-down calc(var(--n) * var(--ms, 30ms)) steps(var(--n), end) var(--at, 0ms) backwards;
+  }
+  /* Grows from its left (x) or top (y) edge in a few hard steps. */
+  .t-fill-x {
+    transform-origin: left;
+    animation: t-fill-x var(--dur, 320ms) steps(var(--steps, 8), end) var(--at, 0ms) backwards;
+  }
+  .t-fill-y {
+    transform-origin: top;
+    animation: t-fill-y var(--dur, 380ms) steps(var(--steps, 12), end) var(--at, 0ms) backwards;
+  }
+  /* --lines: the most lines the paragraph can have (more just ends early); --per: time per line; --lh: line height. */
+  .t-print {
+    --top: calc(var(--print-line) * var(--lh, 22px));
+    --bottom: calc((var(--print-line) + 1) * var(--lh, 22px));
+    --x: calc(var(--print-col) * 100%);
+    clip-path: polygon(
+      -8px -8px,
+      calc(100% + 8px) -8px,
+      calc(100% + 8px) var(--top),
+      var(--x) var(--top),
+      var(--x) var(--bottom),
+      -8px var(--bottom)
+    );
+    animation:
+      t-print-line calc(var(--lines) * var(--per)) steps(var(--lines), end) var(--at, 0ms) backwards,
+      t-print-col var(--per) steps(10, end) var(--at, 0ms) var(--lines) backwards;
+  }
+}
+@keyframes t-on {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes t-flicker {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes t-type {
+  from {
+    clip-path: inset(
+      calc(var(--pad, 0px) * -1) calc(100% + var(--pad, 0px)) calc(var(--pad, 0px) * -1) calc(var(--pad, 0px) * -1)
+    );
+  }
+  to {
+    clip-path: inset(calc(var(--pad, 0px) * -1));
+  }
+}
+@keyframes t-down {
+  from {
+    clip-path: inset(
+      calc(var(--pad, 0px) * -1) calc(var(--pad, 0px) * -1) calc(100% + var(--pad, 0px)) calc(var(--pad, 0px) * -1)
+    );
+  }
+  to {
+    clip-path: inset(calc(var(--pad, 0px) * -1));
+  }
+}
+@keyframes t-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes t-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes t-print-line {
+  from {
+    --print-line: 0;
+  }
+  to {
+    --print-line: var(--lines);
+  }
+}
+@keyframes t-print-col {
+  from {
+    --print-col: 0;
+  }
+  to {
+    --print-col: 1;
+  }
+}

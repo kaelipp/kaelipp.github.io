@@ -1,43 +1,90 @@
 <script setup lang="ts">
+import { projects } from '~/data/projects'
+
 useSeoMeta({
   title: 'About | YOUR NAME',
-  description: 'Background of a Computer Engineering graduate: network administration, WordPress maintenance, and computer security.',
+  description:
+    'Background of a Computer Engineering graduate: network administration, WordPress maintenance, and computer security.',
 })
 
-// Fact cells for the navy band. Only facts already stated in the text below.
-const cells = [
-  { label: 'degree', value: 'Bachelor of Computer Engineering' },
-  { label: 'years', value: '2021 to 2025' },
-  { label: 'coursework', value: 'computer security, network engineering, operating systems' },
-  { label: 'internship', value: 'network administrator, 2025 to 2026' },
+// The road (design D, 2026-12-05): the timeline from 2021 to 2026, one stop per row, oldest first. A stop is either a
+// project, shown as its home-page card and linking to its case page, or a plain stop with a short label.
+// The lab assistant role is not on the road because its year is not known yet.
+const stops: { year: string; slug?: string; text?: string }[] = [
+  { year: '2021', text: 'degree starts' },
+  { year: '2024', slug: 'wordpress-maintenance' },
+  { year: '2025', text: 'degree ends' },
+  { year: '2025', slug: 'iot-pentester' },
+  { year: '2025 to 2026', slug: 'server-room-internship' },
+  { year: '2026', slug: 'site-health-checker' },
 ]
+// Each stop with its project (if any) and its place among the project stops (for the readout under the road).
+let n = 0
+const road = stops.map((s) => {
+  const project = s.slug ? projects.find((p) => p.slug === s.slug) : undefined
+  return { ...s, project, index: project ? n++ : -1 }
+})
+// The project numbers in road order (04, 03, 02, 01), for the readout under the road.
+const codes = road.filter((s) => s.project).map((s) => s.project!.code)
 
-// Timeline from 2021 to 2026. `at` is the place on the line in years (2025.5 = halfway through 2025).
-// Each entry has a year label and one or more parts; a part with `to` links to its project page.
-// `align` says where the label sits against its dot: 'start' begins at the dot, 'end' finishes at it, 'center' is centred on it.
-// The 2025 label ends at its dot so it grows to the left, away from the 2026 label on the same side of the line.
-// The lab assistant role is not on the line because its year is not known yet.
-type Align = 'start' | 'center' | 'end'
-const FIRST = 2021
-const LAST = 2026
-const timeline: { at: number; year: string; align: Align; parts: { text: string; to?: string }[] }[] = [
-  { at: 2021, year: '2021', align: 'start', parts: [{ text: 'degree starts' }] },
-  { at: 2024, year: '2024', align: 'center', parts: [{ text: 'WordPress contract', to: '/projects/wordpress-maintenance' }] },
-  { at: 2025, year: '2025', align: 'end', parts: [{ text: 'degree ends' }, { text: 'IoT capstone', to: '/projects/iot-pentester' }] },
-  { at: 2025.5, year: '2025 to 2026', align: 'center', parts: [{ text: 'internship', to: '/projects/server-room-internship' }] },
-  { at: 2026, year: '2026', align: 'end', parts: [{ text: 'site-health-checker', to: '/projects/site-health-checker' }] },
-]
-// Position along the line, in percent: 2021 -> 0%, 2026 -> 100%.
-const place = (at: number) => `${((at - FIRST) / (LAST - FIRST)) * 100}%`
-// Label placement: labels alternate below and above the line so neighbours do not collide.
-const ALIGN: Record<Align, string> = {
-  start: 'md:left-0',
-  center: 'md:left-0 md:-translate-x-1/2 md:text-center',
-  end: 'md:right-0 md:text-right',
+// The readout lights the number of the card under the mouse or reached with the Tab key, as on home.
+// Mouse only for pointing: a finger also sends "pointer enter", but "pointer leave" only with the next touch elsewhere.
+const active = ref<number | null>(null)
+function onPointerEnter(i: number, e: PointerEvent) {
+  if (i >= 0 && e.pointerType === 'mouse') active.value = i
 }
-function labelClass(i: number, align: Align) {
-  return `${i % 2 === 0 ? 'md:top-3' : 'md:bottom-3'} ${ALIGN[align]}`
+function onFocusIn(i: number) {
+  if (i >= 0) active.value = i
 }
+
+// Entrance (option A "terminal", chosen 2026-12-06; sketch: sketches/about-entrance.html): the first time About is
+// shown in a visit, its parts switch on like the screen of an old computer, in hard cuts, and all is in place by about
+// 1.8 s. Coming back to About later in the visit shows it at once. `useState` keeps a value for the whole visit; it is
+// set only after the page is on screen, and `entrance` reads it once, as on home (index.vue).
+// The moves are in main.css (terminal moves); the decoration's are in AboutDecor.vue. Reduce motion and the header's
+// motion switch show everything at once. Times in ms from the moment the page shows:
+//   0     role line types (14 ms a character)
+//   60    "About" types letter by letter behind an orange block cursor, which blinks twice and goes (style below)
+//   200   the paragraph prints line by line
+//   260   "ld" types and its track comes on; the orange part fills in 8 steps from 300
+//   320   the three micro lines type (10 ms a character)
+//   360   the navy bar flickers on; its chevrons light one by one from 560      (AboutDecor.vue)
+//   380   education: dot, heading, rule, then its text prints; the rail draws down to 760
+//   400   the wire ring builds itself line by line, the orange line last          (AboutDecor.vue)
+//   460   bands E, F and G flicker on one after another                          (AboutDecor.vue)
+//   480   the stripe's hatching, text, ticks and numbers                         (AboutDecor.vue)
+//   540   work, as education
+//   600   the contact plate flickers on, then its header, rows, barcode           (ContactPlate.vue)
+//   740   the year ruler                                                          (AboutDecor.vue)
+//   860   the ring's callout: dot, leader, two lines                              (AboutDecor.vue)
+//   1150  the readout under the road types, then ticks as usual (to about 1760)  (LiveReadout.vue)
+// The road, its cards, the sky, the stripe and the header do not take part: they are there from the first frame.
+const AT = {
+  role: 0,
+  title: 60,
+  desc: 200,
+  ld: 260,
+  micro: 320,
+  bar: 360,
+  edu: 380,
+  ring: 400,
+  bands: 460,
+  stripe: 480,
+  work: 540,
+  plate: 600,
+  ruler: 740,
+  callout: 860,
+  readout: 1150,
+}
+const aboutPlayed = useState('about-intro-played', () => false)
+const entrance = !aboutPlayed.value
+onMounted(() => {
+  aboutPlayed.value = true
+})
+// A paragraph's print timing (main.css, t-print): start, time per line, and the most lines it can have (on a phone;
+// at 1440 px the three paragraphs take 2, 3 and 6 lines, and the print simply ends early).
+const print = (at: number, per: number, lines: number) =>
+  entrance ? { '--at': `${at}ms`, '--per': `${per}ms`, '--lines': lines } : undefined
 
 // Contact links. The addresses are added before publishing; until then each row shows "to be added" and is not a link.
 const contacts = [
@@ -48,85 +95,263 @@ const contacts = [
 </script>
 
 <template>
-  <main id="content" class="relative pb-16 pt-32 sm:pt-24">
-    <!-- Page corner brackets, top left and top right, like the home page's -->
-    <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
-
-    <!-- Navy band (PageBand.vue). -->
-    <PageBand number="02" color="#FF7A2F" title="About" :cells="cells" />
-
+  <main id="content" class="relative">
     <!--
-      Timeline. From 768px (md): a horizontal line with a dot per entry, labels alternating below and above.
-      Narrower screens: a plain list, one entry per line.
+      First screen, at least one screen tall (min-h-screen); taller when its content needs it.
+      From 1280 px wide (xl): white left of the orange stripe, sky right of it (the home hero's shapes with the colours
+      swapped), the text on white, the road and the contact plate on sky. The decoration (AboutDecor.vue) measures
+      this section and draws over the two halves; isolate keeps its layers inside the section.
+      Narrower: one column; the text on white, then the road and the plate on a sky-blue band below it.
+      pt-36 sm:pt-28: room for the header (two rows on phones), as on home.
     -->
-    <section class="px-8 pt-12">
-      <KitHeading>timeline</KitHeading>
-      <!-- The horizontal line itself is drawn by `before:` (a CSS ::before box), so it is not an extra list item for screen readers. -->
-      <ol
-        class="mt-4 space-y-1 font-mono text-xs md:relative md:mx-4 md:mt-6 md:h-36 md:space-y-0 md:before:absolute md:before:inset-x-0 md:before:top-1/2 md:before:h-px md:before:bg-ink md:before:content-['']"
+    <section class="relative isolate min-h-screen overflow-hidden bg-white px-8 pt-36 sm:pt-28 xl:pb-16">
+      <!-- The entrance's timer (style below): an empty box whose invisible animation starts with the page's others, so
+           the decoration, drawn later by script, can count from the same 0 ms (useIntroClock.ts). -->
+      <div v-if="entrance" data-intro-zero class="intro-zero absolute" aria-hidden="true" />
+      <!-- Sky and stripe, stretched over the section (the same corner points as home's HeroDecor.vue), so they are in
+           the page's HTML before any script runs. -->
+      <svg
+        class="pointer-events-none absolute inset-0 hidden h-full w-full xl:block"
+        viewBox="0 0 1000 600"
+        preserveAspectRatio="none"
+        aria-hidden="true"
       >
-        <li v-for="(t, i) in timeline" :key="t.year" class="md:absolute md:top-1/2" :style="{ left: place(t.at) }">
-          <span class="hidden h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent md:absolute md:block" aria-hidden="true" />
-          <span class="whitespace-nowrap md:absolute" :class="labelClass(i, t.align)">
-            <!-- {{ ' ' }} puts a real space in the text (margins alone would read as "2021degree starts" to a screen reader).
-                 On narrow screens the parts sit on one line, so a comma separates them; from md each part has its own line. -->
-            <span class="md:block">{{ t.year }}</span>{{ ' ' }}
-            <template v-for="(p, k) in t.parts" :key="p.text">
-              <span v-if="k > 0" class="md:hidden">, </span>
-              <NuxtLink v-if="p.to" :to="p.to" class="underline underline-offset-2 md:block">{{ p.text }}</NuxtLink>
-              <span v-else class="md:block">{{ p.text }}</span>
-            </template>
-          </span>
-        </li>
-      </ol>
-    </section>
+        <polygon points="640,0 1000,0 1000,600 380,600" fill="#66B1E0" />
+        <polygon points="610,0 650,0 390,600 350,600" fill="#FF7A2F" />
+      </svg>
+      <AboutDecor :intro-at="entrance ? AT : undefined" />
+      <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
 
-    <!-- From 1024px wide (lg): text column on the left, dot field with the contact panel on the right. -->
-    <div class="flex flex-col gap-10 px-8 pt-12 lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-20">
-      <!-- Corner ticks frame the text; the rail runs down its left side with a dot at each heading. Wording from the resume; the user edits it. -->
-      <div class="relative">
-        <KitTicks />
-        <KitRail class="space-y-8">
-          <section>
-            <KitHeading node>education</KitHeading>
-            <p class="mt-3 text-base leading-relaxed">
-              Bachelor of Computer Engineering (2021 to 2025), with coursework in computer security, network engineering, and operating systems.
+      <div class="relative z-10 grid grid-cols-[minmax(0,1fr)] gap-12 xl:grid-cols-[minmax(0,1fr)_448px] xl:gap-8">
+        <!--
+          Text column, in 15 px type on 22 px lines (the size in the approved drawing).
+          xl:pb-[234px] keeps room under the text for the navy bar and the wire ring (AboutDecor.vue): with the section's
+          64 px it puts the ring at least 22 px under the bar and its callout at least 49 px under the text.
+          From 1280 px the column's width grows with the window (half the window width less 176 px: 464 px at 1280,
+          544 px at 1440, at most 576 px), which keeps the text clear of the slanted stripe.
+        -->
+        <div class="xl:pb-[234px]">
+          <div data-about="text" class="max-w-xl xl:max-w-[clamp(29rem,50vw_-_176px,36rem)]">
+            <p class="font-mono text-xs">
+              <TypeLines :play="entrance" :start="AT.role" :ms-per-char="14" :lines="['profile / education and work']" />
             </p>
-          </section>
-          <section>
-            <KitHeading node>work</KitHeading>
-            <p class="mt-3 text-base leading-relaxed">
-              <NuxtLink to="/projects/server-room-internship" class="underline underline-offset-2">Network administrator intern</NuxtLink>
-              (2025 to 2026): server-room monitoring, routine equipment inspections, and camera operation and equipment
-              installation at events. Before that, a
-              <NuxtLink to="/projects/wordpress-maintenance" class="underline underline-offset-2">2024 remote contract</NuxtLink>
-              maintaining a company website in WordPress, and a lab assistant role teaching a Computer Systems Security course.
+            <h1
+              class="relative mt-3 font-display text-2xl font-normal leading-tight text-ink md:text-3xl"
+              :class="{ 'title-type': entrance }"
+            >About</h1
+            >
+            <p
+              class="mt-3 max-w-[30rem] text-[15px] leading-[22px]"
+              :class="{ 't-print': entrance }"
+              :style="print(AT.desc, 110, 4)"
+            >
+              Background of a Computer Engineering graduate: network administration, WordPress maintenance, and computer
+              security.
             </p>
-          </section>
-        </KitRail>
-      </div>
-
-      <!-- sticky: this column stays in view while the text scrolls; self-start lets it be shorter than the row -->
-      <div class="relative lg:sticky lg:top-28 lg:h-[calc(100vh-10rem)] lg:self-start">
-        <!-- The dot field fills the column behind the panel. It is decoration, so it sits in its own layer. -->
-        <div class="absolute inset-0 hidden lg:block">
-          <DotField class="h-full">
-            <TypeLines :play="false" :lines="[serial(2), 'sys.profile / rev 2026.12', 'node: about_02 | grid: 8 x 12']" />
-          </DotField>
+            <!-- Loading-bar motif and micro-text, as on home. Decoration only: they state no facts about the person. -->
+            <div class="mt-5 flex items-center gap-3 font-mono text-xs" aria-hidden="true">
+              <span :class="{ 't-type': entrance }" :style="entrance ? { '--at': `${AT.ld}ms`, '--n': 2, '--ms': '30ms' } : undefined"
+                >ld</span
+              >
+              <span
+                class="inline-block h-2 w-32 bg-chip"
+                :class="{ 't-on': entrance }"
+                :style="entrance ? { '--at': `${AT.ld}ms` } : undefined"
+                ><span
+                  class="block h-full w-4/5 bg-accent"
+                  :class="{ 't-fill-x': entrance }"
+                  :style="entrance ? { '--at': `${AT.ld + 40}ms`, '--dur': '320ms', '--steps': 8 } : undefined"
+              /></span>
+            </div>
+            <p class="mt-5 font-mono text-[11px] leading-4 text-ink/70" aria-hidden="true">
+              <TypeLines
+                :play="entrance"
+                :start="AT.micro"
+                :ms-per-char="10"
+                :lines="[serial(2), 'sys.profile / rev 2026.12', 'node: about_02 | grid: 8 x 12']"
+              />
+            </p>
+            <!-- The rail runs down the left side with a dot at each heading. Wording from the resume; the user edits it. -->
+            <KitRail class="mt-8 space-y-6" :intro-at="entrance ? AT.edu : undefined">
+              <section>
+                <KitHeading node :intro-at="entrance ? AT.edu : undefined">education</KitHeading>
+                <p class="mt-3 text-[15px] leading-[22px]" :class="{ 't-print': entrance }" :style="print(AT.edu + 60, 100, 5)">
+                  Bachelor of Computer Engineering (2021 to 2025), with coursework in computer security, network
+                  engineering, and operating systems.
+                </p>
+              </section>
+              <section>
+                <KitHeading node :intro-at="entrance ? AT.work : undefined">work</KitHeading>
+                <p class="mt-3 text-[15px] leading-[22px]" :class="{ 't-print': entrance }" :style="print(AT.work + 60, 90, 12)">
+                  <NuxtLink to="/projects/server-room-internship" class="underline underline-offset-2"
+                    >Network administrator intern</NuxtLink
+                  >
+                  (2025 to 2026): server-room monitoring, routine equipment inspections, and camera operation and
+                  equipment installation at events. Before that, a
+                  <NuxtLink to="/projects/wordpress-maintenance" class="underline underline-offset-2"
+                    >2024 remote contract</NuxtLink
+                  >
+                  maintaining a company website in WordPress, and a lab assistant role teaching a Computer Systems
+                  Security course.
+                </p>
+              </section>
+            </KitRail>
+          </div>
         </div>
-        <section id="contact" class="relative scroll-mt-6 rounded-lg border-2 border-ink bg-white p-4 lg:m-4 lg:max-w-md xl:m-8">
-          <KitHeading>contact</KitHeading>
-          <ul class="mt-4 space-y-2 font-mono text-xs">
-            <li v-for="c in contacts" :key="c.label" class="flex justify-between gap-4 border-b border-ink/15 pb-1.5">
-              <span>{{ c.label }}</span>
-              <a v-if="c.href" :href="c.href" class="underline underline-offset-2">{{ c.href.replace(/^mailto:|^https?:\/\//, '') }}</a>
-              <span v-else class="text-ink/60">to be added</span>
-            </li>
-          </ul>
-        </section>
-        <!-- Split-rings emblem in About's orange, under the contact panel, as on the project pages. -->
-        <SpinEmblem color="#FF7A2F" class="relative hidden w-44 lg:m-4 lg:block xl:m-8 xl:w-56" />
+
+        <!-- Road and contact plate. Narrower than 1280 px: a sky-blue band across the full width (-mx-8 undoes the
+             section's side padding), with the road and plate in the same 448 px column as on wide screens. -->
+        <div class="-mx-8 bg-sky px-8 pb-16 pt-12 xl:mx-0 xl:bg-transparent xl:px-0 xl:pb-12">
+          <div class="max-w-[28rem]">
+            <h2 class="sr-only">Timeline</h2>
+            <!--
+            One row per stop: the year, then the card or plain label in its cell. From 1280 px the year sits right-aligned
+            83 px left of the cards, which leaves room for the track's spine and the squares (AboutDecor.vue).
+          -->
+            <ol data-about="road" class="grid gap-3">
+              <li
+                v-for="s in road"
+                :key="s.slug ?? s.text"
+                data-about="stop"
+                :data-color="s.project?.color"
+                class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center xl:grid-cols-[minmax(0,1fr)_280px]"
+                @pointerenter="onPointerEnter(s.index, $event)"
+                @pointerleave="active = null"
+                @focusin="onFocusIn(s.index)"
+                @focusout="active = null"
+              >
+                <span class="font-mono text-[11px] xl:pr-[83px] xl:text-right">{{ s.year }}</span>
+                <div data-about="cell">
+                  <!-- origin-left: the card grows (under the mouse, 4%) from its left edge, where the road's square
+                       joins it, so the 6 px gap to the square stays. From the middle it ended 0.4 px from the square. -->
+                  <ProjectCard
+                    v-if="s.project"
+                    class="origin-left"
+                    :code="s.project.code"
+                    :title="s.project.title"
+                    :summary="s.project.summary"
+                    :to="s.project.study ? `/projects/${s.project.slug}` : undefined"
+                  />
+                  <span v-else class="inline-block rounded bg-white px-2 font-mono text-[11px] leading-[22px]">{{
+                    s.text
+                  }}</span>
+                </div>
+              </li>
+            </ol>
+            <!-- Living micro-text, as under home's cards: loader dots, the pointed card's number, time on the page. -->
+            <LiveReadout
+              class="mt-3"
+              :active="active"
+              :count="codes.length"
+              :section="2"
+              :codes="codes"
+              :start-at="entrance ? AT.readout : undefined"
+              :ms-per-char="10"
+            />
+            <ContactPlate
+              data-about="plate"
+              class="ml-auto mt-10 max-w-[400px]"
+              :contacts="contacts"
+              :intro-at="entrance ? AT.plate : undefined"
+            />
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   </main>
 </template>
+
+<style scoped>
+/*
+  "About" types letter by letter, 70 ms a letter from 60 ms, with no script. The cursor is an orange block (::after),
+  0.62 em wide, that stands where the next letter goes, as on a terminal; the mask (clip-path) uncovers the title up to
+  the cursor's right edge, so the letter under the cursor is hidden by it. Each letter, the cursor and the mask's edge
+  jump one letter on. The letter ends are measured in Michroma, in em (font sizes), so they hold at every title size:
+  A 1.063, Ab 1.863, Abo 2.645, Abou 3.427, About 4.06.
+  After the last letter the cursor blinks twice and goes: on to 450 ms after its start, off 450 to 540, on to 630,
+  off to 680, on to 730, then gone.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .intro-zero {
+    animation: intro-zero 60s linear;
+  }
+  .title-type {
+    animation: title-type 350ms step-end 60ms backwards;
+  }
+  .title-type::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.17em;
+    width: 0.62em;
+    height: 0.86em;
+    background: #ff7a2f;
+    opacity: 0;
+    animation: title-cursor 730ms step-end 60ms backwards;
+  }
+}
+@keyframes title-type {
+  0% {
+    clip-path: inset(-4px calc(100% - 0.62em) -4px 0);
+  }
+  20% {
+    clip-path: inset(-4px calc(100% - 1.683em) -4px 0);
+  }
+  40% {
+    clip-path: inset(-4px calc(100% - 2.483em) -4px 0);
+  }
+  60% {
+    clip-path: inset(-4px calc(100% - 3.265em) -4px 0);
+  }
+  80% {
+    clip-path: inset(-4px calc(100% - 4.047em) -4px 0);
+  }
+  100% {
+    clip-path: inset(-4px);
+  }
+}
+/* Offsets in 730 ms: 70 ms = 9.59%, 140 = 19.18%, 210 = 28.77%, 280 = 38.36%, 350 = 47.95%, 450 = 61.64%,
+   540 = 73.97%, 630 = 86.3%, 680 = 93.15%. */
+@keyframes title-cursor {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  9.59% {
+    transform: translateX(1.063em);
+  }
+  19.18% {
+    transform: translateX(1.863em);
+  }
+  28.77% {
+    transform: translateX(2.645em);
+  }
+  38.36% {
+    transform: translateX(3.427em);
+  }
+  47.95% {
+    transform: translateX(4.06em);
+  }
+  61.64% {
+    opacity: 0;
+  }
+  73.97% {
+    opacity: 1;
+  }
+  86.3% {
+    opacity: 0;
+  }
+  93.15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(4.06em);
+  }
+}
+@keyframes intro-zero {
+  to {
+    visibility: visible;
+  }
+}
+</style>

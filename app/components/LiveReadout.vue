@@ -9,6 +9,9 @@ const props = defineProps<{
   active: number | null // highlighted card, 0 = first
   count: number // number of cards
   startAt?: number // during the load sequence: when the lines start typing in (ms)
+  section?: number // the serial's section number (serial.ts): 1 home (the default), 2 about
+  codes?: string[] // the card numbers in the order shown; 01, 02, ... unless given (About lists them in road order)
+  msPerChar?: number // typing speed during the load sequence: ms per character (20 unless given; About types at 10)
 }>()
 
 const motion = useMotionOk()
@@ -26,20 +29,21 @@ watch(motion, (on) => {
 onBeforeUnmount(() => timers.forEach(clearInterval))
 
 const two = (n: number) => String(n).padStart(2, '0')
-const codes = computed(() => Array.from({ length: props.count }, (_, i) => two(i + 1)))
-const serialText = computed(() => `00.26120-010${two((props.active ?? 0) + 1)}`)
+const codes = computed(() => props.codes ?? Array.from({ length: props.count }, (_, i) => two(i + 1)))
+// The serial's last two digits follow the highlighted card's number (serial.ts: section, then 0, then the tag).
+const serialText = computed(() => `00.26120-${two(props.section ?? 1)}0${codes.value[props.active ?? 0] ?? '01'}`)
 const clock = computed(() => {
   const s = seconds.value
   return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`
 })
 
-// Typing in: the same mask as TypeLines.vue, one character per 20 ms. Line lengths in characters (all monospace):
+// Typing in: the same mask as TypeLines.vue, one character per 20 ms (or msPerChar). Line lengths in characters (all monospace):
 // line 1 = serial (14) + space + six dots with spaces (11); line 2 = "[ref] 01 / 02 / 03 / 04" (23) + " t+00:00:00" (11) + cursor.
 const LINE_1 = 26
 const LINE_2 = 35
-const MS = 20
+const MS = computed(() => props.msPerChar ?? 20)
 const lineStyle = (n: number, after: number) =>
-  props.startAt === undefined ? undefined : { '--n': n, '--d': `${props.startAt + after}ms`, '--ms': `${MS}ms` }
+  props.startAt === undefined ? undefined : { '--n': n, '--d': `${props.startAt + after}ms`, '--ms': `${MS.value}ms` }
 </script>
 
 <template>

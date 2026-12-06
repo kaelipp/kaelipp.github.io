@@ -20,6 +20,12 @@ const props = withDefaults(
     accent?: string
     /** Optional name of a shared value (useState) that receives the turning angle in whole degrees, 0 to 359. */
     report?: string
+    /**
+     * Optional entrance (About): for each line of the shape, in the shape's order, the moment it appears, in ms from
+     * the load sequence's 0 (useIntroClock.ts). Until then the line is not drawn, so the object builds itself line by
+     * line while it turns. Only while motion is allowed; otherwise the whole object shows at once.
+     */
+    build?: number[]
   }>(),
   { turnSeconds: 60, tilt: 22, startAngle: 35, ink: '#10243D', accent: '#FF7A2F' },
 )
@@ -41,6 +47,7 @@ function view(p: Point3, spin: number): Point3 {
 }
 
 // Step 3: a point is hidden when it is behind the centre and, if the shape has a solid ball, inside the ball's outline.
+// A shape whose lines carry normals (the wire ring) uses those instead: see draw().
 const ball = props.shape.occluder ? (props.shape.occluder * 1.001) ** 2 : Infinity
 const isHidden = (q: Point3) => q[2] < 0 && q[0] * q[0] + q[1] * q[1] <= ball
 
@@ -55,16 +62,20 @@ interface Frame {
 }
 
 // Builds the four SVG path strings for one angle. A line is split into runs each time it passes from front to back.
-function draw(angle: number): Frame {
+// shown: during an entrance, which lines (by their place in the shape) are drawn yet; all of them when not given.
+function draw(angle: number, shown?: (index: number) => boolean): Frame {
   const out = { inkFront: '', inkBack: '', accentFront: '', accentBack: '' }
-  for (const line of props.shape.lines) {
+  for (const [index, line] of props.shape.lines.entries()) {
+    if (shown && !shown(index)) continue
     const spin = line.fixed ? 0 : angle
     const tone = line.tone === 'accent' ? 'accent' : 'ink'
     let side: boolean | null = null
     let prev = ''
-    for (const p of line.points) {
-      const q = view(p, spin)
-      const hidden = isHidden(q)
+    for (let i = 0; i < line.points.length; i++) {
+      const q = view(line.points[i]!, spin)
+      // With normals (the wire ring), hidden = the surface faces away from the viewer (turned the same way as the point).
+      const n = line.normals?.[i]
+      const hidden = n ? view(n, spin)[2] < 0 : isHidden(q)
       const pt = toPage(q)
       const key = (tone + (hidden ? 'Back' : 'Front')) as keyof typeof out
       // Start a new run from the previous point, so front and back runs meet without a gap.
@@ -91,8 +102,22 @@ function draw(angle: number): Frame {
   return { ...out, marker }
 }
 
+// Entrance: while `building`, each frame draws only the lines whose moment has come (props.build).
+const clock = props.build ? useIntroClock() : null
+let building = !!props.build
+function shownNow(): ((index: number) => boolean) | undefined {
+  if (!building || !clock || !props.build) return undefined
+  const t = clock.elapsed()
+  if (t >= Math.max(...props.build)) {
+    building = false // every line is in: from now on the object draws whole, as usual
+    return undefined
+  }
+  return (index) => (props.build![index] ?? 0) <= t
+}
+
 let angle = props.startAngle * DEG
-const frame = shallowRef(draw(angle))
+// With an entrance, the first drawing is empty; the first frame on screen (onMounted, below) draws what is due.
+const frame = shallowRef(draw(angle, building ? () => false : undefined))
 
 // Shared angle (only when `report` names one): other parts of the page, such as the home page's micro-text and dial,
 // read it. It changes only when the whole-degree value changes, about six times a second at one turn per minute.
@@ -118,11 +143,16 @@ function tick(now: number) {
   const dt = last ? Math.min(now - last, 100) : 0
   last = now
   angle += (dt / 1000) * ((2 * Math.PI) / props.turnSeconds)
-  frame.value = draw(angle)
+  frame.value = draw(angle, shownNow())
   share()
 }
 
 function update() {
+  // Motion not allowed (or switched off during the entrance): the whole object shows at once, standing still.
+  if (building && !motion.value) {
+    building = false
+    frame.value = draw(angle)
+  }
   const run = onScreen && !document.hidden && motion.value
   if (run && !raf) {
     last = 0
@@ -142,6 +172,7 @@ onMounted(() => {
   })
   if (el.value) observer.observe(el.value)
   share() // a new globe starts at its starting angle; the shared value may still hold the last page's angle
+  if (building) frame.value = draw(angle, shownNow())
   update()
 })
 
