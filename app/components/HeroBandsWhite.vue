@@ -124,10 +124,10 @@ const f = (n: number) => n.toFixed(1)
 @media (prefers-reduced-motion: no-preference) {
   /* The same slide as HeroDecor.vue's sweep; its start (animation-delay) is set in the template. */
   .sweep {
-    animation: sweep var(--sweep-ms, 600ms) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+    animation: sweep var(--sweep-ms, 600ms) var(--ease-out) backwards;
   }
   .fade-late {
-    animation: fade-in 200ms ease-out;
+    animation: fade-in 200ms var(--ease-out);
   }
 }
 @keyframes sweep {

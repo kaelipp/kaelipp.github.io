@@ -61,19 +61,47 @@ const introStyle = computed(() =>
   Hover with the mouse, or reach the link with the Tab key (:focus-within):
   the card grows by 4%, turns navy with white text, and the orange number chip turns white.
   `transform: scale` grows the card without pushing the cards around it.
+  @media (hover: hover): the mouse look only on devices with a real pointer. On a phone a tap counts as hover, and the
+  phone can keep that look after the finger lifts; there the press look below is the feedback instead.
 */
-.card--link:hover,
 .card--link:focus-within {
   transform: scale(1.04);
   background: #10243d;
   color: #fff;
 }
-.card--link:hover .chip,
 .card--link:focus-within .chip {
   background: #fff;
 }
-.card--link:hover .summary,
 .card--link:focus-within .summary {
+  color: #e6f2fb;
+}
+@media (hover: hover) {
+  .card--link:hover {
+    transform: scale(1.04);
+    background: #10243d;
+    color: #fff;
+  }
+  .card--link:hover .chip {
+    background: #fff;
+  }
+  .card--link:hover .summary {
+    color: #e6f2fb;
+  }
+}
+/*
+  Press: while the mouse button or finger is down, the card settles back from 4% to 2% bigger, in navy, so the click
+  is seen to arrive. On a phone, where there is no hover look, this is what a tap shows.
+  (These rules come after the hover rules on purpose: with equal weight, the later rule wins.)
+*/
+.card--link:active {
+  transform: scale(1.02);
+  background: #10243d;
+  color: #fff;
+}
+.card--link:active .chip {
+  background: #fff;
+}
+.card--link:active .summary {
   color: #e6f2fb;
 }
 /*
@@ -105,22 +133,23 @@ const introStyle = computed(() =>
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Only the growth is animated; the colours switch in one hard cut. */
+  /* Only the growth is animated; the colours switch in one hard cut. --ease-out: the site's one curve (main.css). */
   .card--link {
-    transition: transform 120ms ease-out;
+    transition: transform 120ms var(--ease-out);
   }
   /*
     Opening: the room opens over 200 ms, then the summary fades in over 200 ms (180 ms delay).
     Closing: the summary fades out at once while the room closes.
+    The room keeper under the cards (index.vue) uses the same 200 ms and curve, so the card list keeps one height.
   */
   .drawer {
-    transition: grid-template-rows 200ms ease-out;
+    transition: grid-template-rows 200ms var(--ease-out);
   }
   .summary {
-    transition: opacity 120ms ease-out;
+    transition: opacity 120ms var(--ease-out);
   }
   .open .summary {
-    transition: opacity 200ms ease-out 180ms;
+    transition: opacity 200ms var(--ease-out) 180ms;
   }
 
   /*

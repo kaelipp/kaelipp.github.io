@@ -3,24 +3,30 @@ import { projects } from '~/data/projects'
 
 // The file name [slug].vue makes one page for every /projects/<something> address.
 // useRoute().params.slug holds the "<something>" part; find the project whose slug matches.
+// The four case pages share this one page on screen (casePageKey in utils/case-slide.ts): going from one case to
+// another changes the address while the page stays. So everything below is `computed`: it is worked out again from
+// the address whenever the address changes, and the page shows the new case.
 const route = useRoute()
-const project = projects.find((p) => p.slug === route.params.slug && p.study)
+const project = computed(() => projects.find((p) => p.slug === route.params.slug && p.study))
 
-if (!project) {
+// An address with no case page shows the not-found page. (Such an address always gets a page of its own, so this check
+// when the page is first set up is enough.)
+if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
+// The window title and the description follow the case on screen (functions, so they are read again on each change).
 useSeoMeta({
-  title: `${project.title} | YOUR NAME`,
-  description: project.study!.meta,
+  title: () => `${project.value!.title} | YOUR NAME`,
+  description: () => project.value!.study!.meta,
 })
 
 // Previous and next project for the title bar's selector and the closing bar. It wraps around: after the last comes
 // the first.
 const withPages = projects.filter((p) => p.study)
-const at = withPages.indexOf(project)
-const prev = withPages[(at - 1 + withPages.length) % withPages.length]!
-const next = withPages[(at + 1) % withPages.length]!
+const at = computed(() => withPages.indexOf(project.value!))
+const prev = computed(() => withPages[(at.value - 1 + withPages.length) % withPages.length]!)
+const next = computed(() => withPages[(at.value + 1) % withPages.length]!)
 
 // Number of cases, for "case NN / 04" in the title bar.
 const total = String(projects.length).padStart(2, '0')
@@ -33,14 +39,20 @@ const drawings: Record<string, ReturnType<typeof resolveComponent>> = {
   'iot-pentester': resolveComponent('CaseDrawingDevice'),
   'wordpress-maintenance': resolveComponent('CaseDrawingArticle'),
 }
-const drawing = drawings[project.slug]
+const drawing = computed(() => drawings[project.value!.slug])
 </script>
 
 <template>
-  <main v-if="project?.study" id="content" class="relative pb-16 pt-28 sm:pt-[76px]">
+  <main v-if="project?.study" id="content" tabindex="-1" class="relative overflow-x-clip pb-16 pt-28 sm:pt-[76px]">
     <!--
       Top padding (on this <main>): room for the header (two rows on phones, one from 640 px) before the case squares.
       Comments stay inside <main>: a page needs one root element for the white page change (utils/page-sheet.ts).
+      tabindex="-1": a script may put keyboard focus here (after the closing bar's previous/next links, see
+      plugins/case-slide.client.ts), but the Tab key never stops on it.
+      Between two cases, the parts marked data-slide slide out and back in; everything else stays (utils/case-slide.ts).
+      overflow-x-clip: mid-slide, a part 28 px to the side may poke past the page edge (on phones, the text block's
+      corner ticks do); clip cuts it off there, so the page never scrolls sideways. Unlike "hidden" it makes no scroll
+      box, so the drawing panel can still stay in view while the text scrolls (sticky).
     -->
     <!-- Page corner brackets, top left and top right, like the home page's -->
     <KitTicks corners="top" :size="30" :weight="3" :offset="18" />
@@ -73,7 +85,7 @@ const drawing = drawings[project.slug]
         Right padding from 1280 px: 96 px = the 32 px page margin, the band's 48 px and a 16 px gap before the panel.
       -->
       <div class="flex flex-col gap-10 px-8 pt-14 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-20 xl:pr-24">
-        <div>
+        <div data-slide="1">
           <!--
             Facts list, then the sections. Corner ticks frame the block; the rail runs down the sections' left side with
             a dot at each heading.

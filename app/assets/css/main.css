@@ -4,6 +4,16 @@
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 
+/*
+  One easing curve for everything on the site that eases: hovers, presses, the card drawer, the load sequence.
+  An easing curve says how a movement speeds up and slows down. This one starts fast and settles slowly, so the
+  movement shows at once, right when the visitor acts. Constant motion (chevrons, spinning) stays linear, and the
+  hard cuts stay step-end; they do not ease.
+*/
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 html {
   font-family: 'IBM Plex Sans', sans-serif;
   color: #10243d;
@@ -19,6 +29,30 @@ html {
   outline: 3px solid #10243d;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #fff;
+}
+
+/*
+  The page's main area (<main id="content">) takes focus after the skip link and after the closing bar's previous/next
+  links on a case page (plugins/case-slide.client.ts). It is not a control, so it shows no ring: a ring round the whole
+  page would only look like an error. The next Tab press goes on from there.
+*/
+#content:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/*
+  Press state for the header chips and the motion switch (class "press"): while the mouse button or finger is down,
+  the chip shrinks to 97%, so the visitor sees the click arrive. With motion off or "reduce motion" it still shrinks,
+  but at once, with no movement in between (the transition is only added when motion is allowed).
+*/
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition: transform 120ms var(--ease-out);
+  }
 }
 
 /*

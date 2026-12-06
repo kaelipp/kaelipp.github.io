@@ -152,7 +152,7 @@ const intro = computed(() => ({ intro: props.introAt !== undefined }))
   .frame.intro {
     stroke-dasharray: 1;
     animation:
-      trace 600ms ease-out var(--at) backwards,
+      trace 600ms var(--ease-out) var(--at) backwards,
       hidden-until var(--at) step-end;
   }
   /* The other parts switch on in hard cuts, one after another. */

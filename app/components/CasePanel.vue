@@ -6,6 +6,10 @@
 //
 // The stripes are boxes leaned with skewX(-29deg): 0.55 px to the right for every 1 px up, the home stripe's slant
 // at 1920 x 913. A skew keeps that angle at any panel size; the frame hides the parts that run past its edges.
+//
+// Between two cases (utils/case-slide.ts) the frame, the stripes and the dot block stay put; the caption and the
+// drawing with its cells (data-slide="2") slide out and the new ones slide in, the last of the page's three groups.
+// The frame hides whatever slides past its edges, so the new drawing seems to pass behind the frame's border.
 import type { Figure } from '~/data/projects'
 
 defineProps<{ code: string; caption: string; color: string; figures?: Figure[] }>()
@@ -13,7 +17,7 @@ defineProps<{ code: string; caption: string; color: string; figures?: Figure[] }
 
 <template>
   <div class="flex flex-col">
-    <p data-caption class="mb-3 flex items-center gap-2 font-mono text-xs text-ink">
+    <p data-caption data-slide="2" class="mb-3 flex items-center gap-2 font-mono text-xs text-ink">
       <span class="h-[7px] w-[7px] shrink-0 bg-ink" aria-hidden="true" />
       <span>fig.{{ code }}</span>
       <span>{{ caption }}</span>
@@ -37,12 +41,15 @@ defineProps<{ code: string; caption: string; color: string; figures?: Figure[] }
           windows (tailwind.config.ts) up to 700 px, where the labels switch to 11 units (CaseDrawingLabel.vue).
           Phones: a 3:2 area with less padding, so the labels stay at least 9 px; from 1024 px: whatever height is left.
         -->
-        <div class="relative flex aspect-[3/2] items-center justify-center p-3 lg:aspect-auto lg:min-h-0 lg:flex-1 lg:p-5">
-          <div class="h-full w-full max-w-[480px] tall:max-w-[700px]">
-            <slot />
+        <!-- The sliding part: the drawing and the cells, in one box that takes the frame's room below the dots. -->
+        <div data-slide="2" class="relative flex min-h-0 flex-1 flex-col">
+          <div class="relative flex aspect-[3/2] items-center justify-center p-3 lg:aspect-auto lg:min-h-0 lg:flex-1 lg:p-5">
+            <div class="h-full w-full max-w-[480px] tall:max-w-[700px]">
+              <slot />
+            </div>
           </div>
+          <CaseCells v-if="figures?.length" :figures="figures" :color="color" class="relative" />
         </div>
-        <CaseCells v-if="figures?.length" :figures="figures" :color="color" class="relative" />
       </div>
     </div>
   </div>

@@ -56,7 +56,7 @@ const fadeLate = computed(() => props.intro && clock.late(500))
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
   .fade-late {
-    animation: fade-in 200ms ease-out;
+    animation: fade-in 200ms var(--ease-out);
   }
 }
 @keyframes fade-in {

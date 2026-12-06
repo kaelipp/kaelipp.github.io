@@ -61,6 +61,12 @@ const active = computed(() => opened.value ?? idle.value)
 function onFocusIn(i: number, e: FocusEvent) {
   if ((e.target as Element).matches(':focus-visible')) focused.value = i
 }
+// Mouse only. A finger or pen also sends "pointer enter" when it touches a card, but "pointer leave" only comes with
+// the next touch somewhere else, so a tapped card would stay open and compete with the centred card while scrolling.
+// pointerType says which device it was: 'mouse', 'touch' or 'pen'.
+function onPointerEnter(i: number, e: PointerEvent) {
+  if (e.pointerType === 'mouse') pointed.value = i
+}
 // The summary with the most characters, used by the room keeper under the cards (template below).
 const longestSummary = projects.map((p) => p.summary).reduce((a, b) => (b.length > a.length ? b : a))
 const motion = useMotionOk()
@@ -178,8 +184,8 @@ onBeforeUnmount(() => {
             :to="p.study ? `/projects/${p.slug}` : undefined"
             :intro-at="intro ? CARD_START + i * CARD_GAP : undefined"
             :open="opened === i"
-            @mouseenter="pointed = i"
-            @mouseleave="pointed = null"
+            @pointerenter="onPointerEnter(i, $event)"
+            @pointerleave="pointed = null"
             @focusin="onFocusIn(i, $event)"
             @focusout="focused = null"
           />
@@ -384,28 +390,29 @@ onBeforeUnmount(() => {
   */
   .sky-cover {
     animation:
-      fade-out var(--sky-ms) ease-out backwards,
+      fade-out var(--sky-ms) var(--ease-out) backwards,
       intro-zero 60s linear;
   }
   .globe-in {
-    animation: fade-in var(--sky-ms) ease-out backwards;
+    animation: fade-in var(--sky-ms) var(--ease-out) backwards;
   }
   /* Headline: fades from invisible to full in 700 ms, starting 150 ms in (with the ld bar), slowing towards the end. */
   .title-fade {
-    animation: fade-in 700ms ease-out 150ms backwards;
+    animation: fade-in 700ms var(--ease-out) 150ms backwards;
   }
-  /* ld bar: the orange part grows from the left edge to its normal width (4/5 of the track), in one smooth ease-out. */
+  /* ld bar: the orange part grows from the left edge to its normal width (4/5 of the track), fast first, then settling
+     (the site's one curve, --ease-out in main.css). */
   .ld-fill {
     transform-origin: left;
-    animation: ld-fill 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 150ms backwards;
+    animation: ld-fill 700ms var(--ease-out) 150ms backwards;
   }
   /* Side label and scroll cue: hidden until their time (--at), then on in one hard cut. */
   .late {
     animation: hidden-until var(--at, 0ms) step-end;
   }
-  /* Room keeper: the same 200 ms as a card's drawer (ProjectCard.vue), so the two together keep one height. */
+  /* Room keeper: the same 200 ms and curve as a card's drawer (ProjectCard.vue), so the two together keep one height. */
   .keeper {
-    transition: grid-template-rows 200ms ease-out;
+    transition: grid-template-rows 200ms var(--ease-out);
   }
   /* Scroll cue chevron bobs down and back, 3px, every 1.6 s. */
   .cue {

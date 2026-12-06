@@ -22,7 +22,7 @@ onMounted(() => {
     role="switch"
     :aria-checked="motion"
     :disabled="deviceReduce"
-    class="motion-switch inline-flex items-center gap-1.5 rounded-md border border-ink px-2.5 py-[5px] font-mono text-xs text-ink disabled:opacity-70"
+    class="motion-switch press inline-flex items-center gap-1.5 rounded-md border border-ink px-2.5 py-[5px] font-mono text-xs text-ink disabled:opacity-70"
     @click="setMotionOff(!off)"
   >
     motion
@@ -32,6 +32,16 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/*
+  Hover: the see-through switch fills white, in one hard cut, like the light-blue header chips (default.vue). Only on
+  devices with a real pointer, and not while the switch is locked by the device's "reduce motion" setting.
+  Press: the shared press look (class "press", main.css).
+*/
+@media (hover: hover) {
+  .motion-switch:hover:not(:disabled) {
+    background: #fff;
+  }
+}
 /* Normal state: square filled, "on". */
 .when-off {
   display: none;
