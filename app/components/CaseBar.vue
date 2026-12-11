@@ -15,9 +15,15 @@
 // keyboard focus stays on the arrow, which is still on screen afterwards.
 // Arrow looks: white on hover and keyboard focus (a hard cut); pressed, the arrow's box moves 3 px the way it points
 // (80 ms, none with motion off or "reduce motion").
+//
+// Entrance (the case page's first showing in a visit, [slug].vue): introAt is when the bar starts, in ms from the load
+// sequence's 0 (main.css, plotter moves). From introAt: the bar slides in from the left edge (520 ms); at 200 ms the end
+// piece comes in from 60 px to the right (400 ms) and the number rises into its slot (uncovered from below, 400 ms);
+// the title is wiped in from the left at 260 ms (500 ms), the plain line under it at 360 ms (400 ms); the selector
+// fades in at 420 ms. Without introAt everything is simply there.
 import { noteSlide } from '~/utils/case-slide'
 
-defineProps<{
+const props = defineProps<{
   number: string
   color: string
   title: string
@@ -25,26 +31,54 @@ defineProps<{
   prev: { slug: string; title: string }
   next: { slug: string; title: string }
   total: string
+  introAt?: number
 }>()
+const intro = computed(() => props.introAt !== undefined)
+const at = (ms: number, more: Record<string, string | number> = {}) =>
+  props.introAt === undefined ? undefined : { '--at': `${props.introAt + ms}ms`, ...more }
 </script>
 
 <template>
   <section aria-labelledby="case-title" class="relative text-[#E6F2FB] [--cut:40px] xl:[--cut:104px]">
     <!-- Bar body: ends 58 px before the page's right edge (32 px margin + 18 px end piece + 8 px gap), cut at the top right. -->
-    <div class="bar-body absolute inset-y-0 left-0 right-[58px] bg-night" aria-hidden="true" />
+    <div
+      class="bar-body absolute inset-y-0 left-0 right-[58px] bg-night"
+      :class="{ 'p-slide': intro }"
+      :style="at(0)"
+      aria-hidden="true"
+    />
     <!-- End piece: an 18 px strip that follows the cut, then runs straight down. -->
-    <div data-bar="end" class="bar-end absolute inset-y-0 right-8" :style="{ background: color }" aria-hidden="true" />
+    <div
+      data-bar="end"
+      class="bar-end absolute inset-y-0 right-8"
+      :class="{ 'p-rise': intro }"
+      :style="{ background: color, ...at(200, { '--dx': '60px' }) }"
+      aria-hidden="true"
+    />
 
     <!-- Content. Right padding keeps it clear of the cut and the end piece. -->
     <div class="relative flex flex-wrap items-end gap-x-8 gap-y-4 py-6 pl-8 pr-[82px] xl:h-[104px] xl:flex-nowrap xl:items-center xl:py-0 xl:pr-[150px]">
       <!-- On phones the number takes its own row, so the title keeps the full width. -->
-      <span data-slide="0" class="basis-full font-display text-5xl leading-none sm:basis-auto md:text-6xl" :style="{ color }" aria-hidden="true">{{ number }}</span>
+      <span
+        data-slide="0"
+        class="basis-full font-display text-5xl leading-none sm:basis-auto md:text-6xl"
+        :class="{ 'p-wipe-up': intro }"
+        :style="{ color, ...at(200, { '--pad': '4px' }) }"
+        aria-hidden="true"
+        >{{ number }}</span
+      >
       <div data-slide="0" class="min-w-0 flex-1">
-        <h1 id="case-title" class="font-display text-2xl font-normal leading-tight text-white md:text-3xl">{{ title }}</h1>
-        <p class="mt-1.5 max-w-prose text-sm text-chip">{{ summary }}</p>
+        <h1
+          id="case-title"
+          class="font-display text-2xl font-normal leading-tight text-white md:text-3xl"
+          :class="{ 'p-wipe': intro }"
+          :style="at(260, { '--dur': '500ms', '--pad': '4px' })"
+        >{{ title }}</h1
+        >
+        <p class="mt-1.5 max-w-prose text-sm text-chip" :class="{ 'p-wipe': intro }" :style="at(360, { '--dur': '400ms', '--pad': '4px' })">{{ summary }}</p>
       </div>
       <!-- Selector: the arrows are 32 x 32 px, easy to tap. The small triangle in front is decoration. -->
-      <nav aria-label="Other projects" class="flex w-full items-center gap-2 xl:w-auto">
+      <nav aria-label="Other projects" class="flex w-full items-center gap-2 xl:w-auto" :class="{ 'p-fade': intro }" :style="at(420)">
         <span class="h-0 w-0 border-y-[5px] border-l-[7px] border-y-transparent border-l-chip" aria-hidden="true" />
         <div class="flex items-center bg-chip font-mono text-xs text-ink">
           <NuxtLink :to="`/projects/${prev.slug}`" :aria-label="`Previous project: ${prev.title}`" class="sel sel-prev" @click="noteSlide(-1, 'keep', prev.slug)">&lsaquo;</NuxtLink>

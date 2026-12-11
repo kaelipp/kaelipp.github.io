@@ -214,3 +214,84 @@ html[data-motion='off'] *::after {
     --print-col: 1;
   }
 }
+
+/*
+  Plotter moves (the case pages' entrance, option B "plotter", chosen 2026-12-10; sketch: sketches/case-entrance.html):
+  the page is drafted like a technical drawing. Parts are wiped in, drawn out and slid into place on the site's curve
+  (--ease-out), instead of the terminal's hard cuts. The same variables as the terminal moves:
+    --at   start, in ms from the load sequence's 0;
+    --dur  length;
+    --pad  room around the part, so a wipe does not cut its edges (p-wipe, p-wipe-down, p-wipe-up);
+    --dx, --dy  where p-rise comes from (px, or % of the part's own size).
+  Like the terminal moves they only hide and uncover; the drawing's pen is a script (utils/case-plot.ts), because it
+  needs each line's length. Not with reduced motion, and the header's motion switch stops them.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* Fades in where it stands. */
+  .p-fade {
+    animation: p-fade var(--dur, 300ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* Fades in while moving the last few px (or %) into place. */
+  .p-rise {
+    animation: p-rise var(--dur, 400ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* Wiped in: uncovered from the left edge (the terminal's t-type keyframes, eased instead of stepped). */
+  .p-wipe {
+    animation: t-type var(--dur, 450ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* The same from the top edge, and from the bottom edge. */
+  .p-wipe-down {
+    animation: t-down var(--dur, 600ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  .p-wipe-up {
+    animation: p-wipe-up var(--dur, 400ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* A line drawn out from its left (x) or top (y) end. */
+  .p-draw-x {
+    transform-origin: left;
+    animation: t-fill-x var(--dur, 400ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  .p-draw-y {
+    transform-origin: top;
+    animation: t-fill-y var(--dur, 900ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* Slides in from off its left side, by its own width (the title bar). */
+  .p-slide {
+    animation: p-slide var(--dur, 520ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+  /* Comes up from below by a little more than its own height (the panel's stripes; the frame hides them until then). */
+  .p-sweep {
+    animation: p-sweep var(--dur, 700ms) var(--ease-out) var(--at, 0ms) backwards;
+  }
+}
+@keyframes p-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes p-rise {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+}
+@keyframes p-wipe-up {
+  from {
+    clip-path: inset(
+      calc(100% + var(--pad, 0px)) calc(var(--pad, 0px) * -1) calc(var(--pad, 0px) * -1) calc(var(--pad, 0px) * -1)
+    );
+  }
+  to {
+    clip-path: inset(calc(var(--pad, 0px) * -1));
+  }
+}
+@keyframes p-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes p-sweep {
+  from {
+    transform: translateY(105%);
+  }
+}

@@ -7,15 +7,21 @@
 // Hover and keyboard focus on another case's square: it grows to 115 % and shows a 1.5 px navy ring inside its edge;
 // pressed, it shrinks to 95 %. The ring appears in one step; only the size changes over 80 ms, and not at all with
 // motion off or "reduce motion". The current square has no hover look: clicking it changes nothing.
+// introAt: during a case page's entrance, when the row of squares fades in, in ms (main.css, p-fade, 200 ms).
 import { projects } from '~/data/projects'
 
-defineProps<{ current: string }>()
+defineProps<{ current: string; introAt?: number }>()
 
 const cases = projects.filter((p) => p.study)
 </script>
 
 <template>
-  <nav aria-label="Projects" class="flex items-center gap-1.5">
+  <nav
+    aria-label="Projects"
+    class="flex items-center gap-1.5"
+    :class="{ 'p-fade': introAt !== undefined }"
+    :style="introAt !== undefined ? { '--at': `${introAt}ms`, '--dur': '200ms' } : undefined"
+  >
     <NuxtLink
       v-for="p in cases"
       :key="p.slug"

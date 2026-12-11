@@ -1,6 +1,13 @@
 <script setup lang="ts">
-// introAt: during a page's entrance (About), when the line starts drawing down, in ms (main.css, t-fill-y: 12 steps).
-defineProps<{ introAt?: number }>()
+// introAt: during a page's entrance, when the line starts drawing down, in ms. look: how. 'terminal' (About) fills it
+// in 12 hard steps over 380 ms (main.css, t-fill-y); 'plot' (case pages) draws it on the site's curve over 900 ms
+// (p-draw-y).
+const props = withDefaults(defineProps<{ introAt?: number; look?: 'terminal' | 'plot' }>(), { look: 'terminal' })
+const move = computed(() =>
+  props.look === 'plot'
+    ? { name: 'p-draw-y', style: { '--at': `${props.introAt}ms`, '--dur': '900ms' } }
+    : { name: 't-fill-y', style: { '--at': `${props.introAt}ms`, '--dur': '380ms', '--steps': 12 } },
+)
 </script>
 
 <template>
@@ -12,8 +19,8 @@ defineProps<{ introAt?: number }>()
   <div class="relative pl-5">
     <span
       class="absolute bottom-0 left-0 top-[7px] w-px bg-ink"
-      :class="{ 't-fill-y': introAt !== undefined }"
-      :style="introAt !== undefined ? { '--at': `${introAt}ms`, '--dur': '380ms', '--steps': 12 } : undefined"
+      :class="introAt !== undefined ? move.name : undefined"
+      :style="introAt !== undefined ? move.style : undefined"
       aria-hidden="true"
     />
     <slot />

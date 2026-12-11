@@ -19,9 +19,16 @@
 //
 // From 1280 px wide only (hidden xl:block); narrower windows keep the closing bar's navy rule instead.
 // Decoration only: hidden from screen readers, and pointer-events-none lets clicks pass through to the page.
+//
+// Entrance (the case page's first showing in a visit, [slug].vue): introAt is when the leg starts to be wiped in from
+// the top (700 ms); the top patch of dots follows 300 ms later (600 ms); the bend, the foot and the corner dots fade in
+// 600 ms after introAt (main.css, plotter moves). Without introAt the band is simply there.
 import { halftone } from '~/utils/halftone'
 
-defineProps<{ color: string; number: string }>()
+const props = defineProps<{ color: string; number: string; introAt?: number }>()
+const at = (ms: number, more: Record<string, string | number> = {}) =>
+  props.introAt === undefined ? undefined : { '--at': `${props.introAt + ms}ms`, ...more }
+const intro = computed(() => props.introAt !== undefined)
 
 // Top patch, without the dots that would come within 4 px of the label. The label's box, as measured in the browser:
 // x 14.5 to 26.5, y 14 to 52.2; plus 4 px all round and rounded outward: x 10 to 31, y 10 to 57.
@@ -36,27 +43,51 @@ const cornerClip = useId()
 <template>
   <div data-band aria-hidden="true" class="pointer-events-none absolute inset-0 hidden xl:block">
     <!-- Leg: down the right side, 48 px wide, lined up with the end piece (32 px from the window's right edge). -->
-    <div data-band-part="leg" class="absolute bottom-[72px] right-8 top-0 w-12" :style="{ background: color }">
+    <div
+      data-band-part="leg"
+      class="absolute bottom-[72px] right-8 top-0 w-12"
+      :class="{ 'p-wipe-down': intro }"
+      :style="{ background: color, ...at(0, { '--dur': '700ms' }) }"
+    >
       <!-- Edge line, 8 px inside the leg's left edge. -->
       <span class="absolute bottom-0 left-2 top-3 w-px bg-ink" />
     </div>
 
     <!-- Bend: the leg on the right half (x 24 to 72), the foot on the lower half (y 24 to 72). -->
-    <svg data-band-part="bend" class="absolute bottom-0 right-8" width="72" height="72">
+    <svg
+      data-band-part="bend"
+      class="absolute bottom-0 right-8"
+      :class="{ 'p-fade': intro }"
+      :style="at(600, { '--dur': '200ms' })"
+      width="72"
+      height="72"
+    >
       <path d="M24 0 H72 A72 72 0 0 1 0 72 V24 A24 24 0 0 0 24 0 Z" :fill="color" />
       <!-- The edge line turns round the same centre, 32 px from it (8 px inside the inner edge). -->
       <path d="M32 0 A32 32 0 0 1 0 32" fill="none" stroke="#10243D" stroke-width="1" />
     </svg>
 
     <!-- Foot: from the window's left edge to the bend, 48 px tall. -->
-    <div data-band-part="foot" class="absolute bottom-0 left-0 right-[104px] h-12" :style="{ background: color }">
+    <div
+      data-band-part="foot"
+      class="absolute bottom-0 left-0 right-[104px] h-12"
+      :class="{ 'p-fade': intro }"
+      :style="{ background: color, ...at(600, { '--dur': '200ms' }) }"
+    >
       <!-- Edge line, 8 px inside the foot's top edge, from the page's left margin (x 40), where it ends in a dot. -->
       <span class="absolute left-10 right-0 top-2 h-px bg-ink" />
       <span class="absolute left-[37px] top-[5px] h-1.5 w-1.5 rounded-full bg-ink" />
     </div>
 
     <!-- Top patch and label, over the top of the leg (an SVG cuts off what passes its edges). -->
-    <svg data-band-dots="top" class="absolute right-8 top-0" width="48" height="480">
+    <svg
+      data-band-dots="top"
+      class="absolute right-8 top-0"
+      :class="{ 'p-wipe-down': intro }"
+      :style="at(300, { '--dur': '600ms' })"
+      width="48"
+      height="480"
+    >
       <g fill="#10243D" fill-opacity="0.5">
         <circle v-for="d in topDots" :key="`${d.x}-${d.y}`" :cx="d.x" :cy="d.y" :r="d.r" />
       </g>
@@ -67,7 +98,14 @@ const cornerClip = useId()
     </svg>
 
     <!-- Corner patch, over the bend and the ends of the leg and the foot. -->
-    <svg data-band-dots="corner" class="absolute bottom-0 right-8" width="412" height="412">
+    <svg
+      data-band-dots="corner"
+      class="absolute bottom-0 right-8"
+      :class="{ 'p-fade': intro }"
+      :style="at(600, { '--dur': '200ms' })"
+      width="412"
+      height="412"
+    >
       <defs>
         <clipPath :id="cornerClip">
           <path d="M364 0 H412 V340 A72 72 0 0 1 340 412 H0 V364 H340 A24 24 0 0 0 364 340 Z" />

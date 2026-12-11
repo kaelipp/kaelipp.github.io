@@ -12,35 +12,8 @@ const props = defineProps<{
   at?: string // first view only: how long the line stays hidden (a CSS time), so it appears after the plate
 }>()
 
-const TRIP_MS = 24000 // one way along the line
-
-// Marker: `phase` runs from 0 to 2 and starts again; 0 to 1 is the way out, 1 to 2 the way back.
-// Like the wire globe (WireframeObject.vue) it moves only while motion is allowed, at most about 30 times a second.
-const motion = useMotionOk()
-const pos = ref(0.5)
-let phase = 0.5
-let raf = 0
-let last = 0
-function tick(now: number) {
-  raf = requestAnimationFrame(tick)
-  if (last && now - last < 33) return
-  const dt = last ? Math.min(now - last, 100) : 0
-  last = now
-  phase = (phase + dt / TRIP_MS) % 2
-  pos.value = phase < 1 ? phase : 2 - phase
-}
-watch(motion, (on) => {
-  cancelAnimationFrame(raf)
-  raf = 0
-  if (on) {
-    last = 0
-    raf = requestAnimationFrame(tick)
-  } else {
-    phase = 0.5
-    pos.value = 0.5
-  }
-})
-onBeforeUnmount(() => cancelAnimationFrame(raf))
+// The marker's place, 0 to 1, 24 s each way (useLongLineMarker.ts, shared with the case pages' line).
+const pos = useLongLineMarker(24000)
 
 const f = (n: number) => n.toFixed(1)
 const markerX = computed(() => props.line.x0 + pos.value * (props.line.x1 - props.line.x0))

@@ -4,9 +4,10 @@
 // (the home page's SVG brackets stretch instead).
 // offset: distance from the parent's edges in px; negative puts the ticks outside the parent, positive inside.
 // corners: 'all', 'top', or a list of the corners wanted, e.g. ['top-left', 'top-right', 'bottom-right'].
+// introAt: during a case page's entrance, when the ticks fade in, in ms (main.css, plotter moves: p-fade, 300 ms).
 type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 const props = withDefaults(
-  defineProps<{ size?: number; offset?: number; weight?: number; corners?: 'all' | 'top' | Corner[] }>(),
+  defineProps<{ size?: number; offset?: number; weight?: number; corners?: 'all' | 'top' | Corner[]; introAt?: number }>(),
   { size: 10, offset: -12, weight: 1.5, corners: 'all' },
 )
 
@@ -41,5 +42,12 @@ const ticks = computed(() => {
 </script>
 
 <template>
-  <span v-for="t in ticks" :key="t.key" class="pointer-events-none absolute border-ink" :style="t.style" aria-hidden="true" />
+  <span
+    v-for="t in ticks"
+    :key="t.key"
+    class="pointer-events-none absolute border-ink"
+    :class="{ 'p-fade': introAt !== undefined }"
+    :style="introAt !== undefined ? { ...t.style, '--at': `${introAt}ms` } : t.style"
+    aria-hidden="true"
+  />
 </template>
