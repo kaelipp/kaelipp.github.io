@@ -187,7 +187,7 @@ export const projects: Project[] = [
         },
         {
           heading: 'Role',
-          text: 'Documentation and testing.',
+          text: 'Development, documentation and testing.',
         },
         {
           heading: 'Testing',
