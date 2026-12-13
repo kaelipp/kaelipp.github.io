@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss'
 
-// Design tokens from docs/design-notes.md. Names describe the role, not the hue.
+// Design tokens. Names describe the role, not the hue.
 export default {
   content: [],
   theme: {
