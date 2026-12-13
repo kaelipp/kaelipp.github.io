@@ -2,7 +2,7 @@
 
 Source of the portfolio site: https://kaelipp.github.io
 
-It is a static site with a home page, an About page, and four project pages (three case studies and one WordPress maintenance entry). Visitors get plain HTML, CSS and a small amount of JavaScript; there is no server or database.
+It is a static site with a home page, an About page, and four project pages (three case studies and one WordPress maintenance entry).
 
 ## Built with
 
