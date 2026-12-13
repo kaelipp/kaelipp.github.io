@@ -89,7 +89,7 @@ const print = (at: number, per: number, lines: number) =>
 // Contact links. The addresses are added before publishing; until then each row shows "to be added" and is not a link.
 const contacts = [
   { label: 'email', href: 'mailto:kalifbagaskara@gmail.com' },
-  { label: 'github', href: 'https://github.com/kaelipp/kaelipp.github.io' },
+  { label: 'github', href: 'https://github.com/kaelipp' },
   { label: 'linkedin', href: 'https://www.linkedin.com/in/kevin-alif-bagaskara-04b90b217/' },
 ]
 </script>
