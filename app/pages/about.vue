@@ -9,11 +9,10 @@ useSeoMeta({
 
 // The road (design D, 2026-12-05): the timeline from 2021 to 2026, one stop per row, oldest first. A stop is either a
 // project, shown as its home-page card and linking to its case page, or a plain stop with a short label.
-// The lab assistant role is not on the road because its year is not known yet.
 const stops: { year: string; slug?: string; text?: string }[] = [
   { year: '2021', text: 'degree starts' },
   { year: '2024', slug: 'wordpress-maintenance' },
-  { year: '2024', slug: 'lab assistant' },
+  { year: '2024', text: 'lab assistant' },
   { year: '2025', text: 'degree ends' },
   { year: '2025', slug: 'iot-pentester' },
   { year: '2025 to 2026', slug: 'server-room-internship' },
