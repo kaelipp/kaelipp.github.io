@@ -2,7 +2,7 @@
 import { projects } from '~/data/projects'
 
 useSeoMeta({
-  title: 'About | YOUR NAME',
+  title: 'About | Kevin Alif Bagaskara',
   description:
     'Background of a Computer Engineering graduate: network administration, WordPress maintenance, and computer security.',
 })
@@ -13,6 +13,7 @@ useSeoMeta({
 const stops: { year: string; slug?: string; text?: string }[] = [
   { year: '2021', text: 'degree starts' },
   { year: '2024', slug: 'wordpress-maintenance' },
+  { year: '2024', slug: 'lab assistant' },
   { year: '2025', text: 'degree ends' },
   { year: '2025', slug: 'iot-pentester' },
   { year: '2025 to 2026', slug: 'server-room-internship' },
@@ -88,9 +89,9 @@ const print = (at: number, per: number, lines: number) =>
 
 // Contact links. The addresses are added before publishing; until then each row shows "to be added" and is not a link.
 const contacts = [
-  { label: 'email', href: '' },
-  { label: 'github', href: '' },
-  { label: 'linkedin', href: '' },
+  { label: 'email', href: 'mailto:kalifbagaskara@gmail.com' },
+  { label: 'github', href: 'https://github.com/kaelipp/kaelipp.github.io' },
+  { label: 'linkedin', href: 'https://github.com/kaelipp' },
 ]
 </script>
 
