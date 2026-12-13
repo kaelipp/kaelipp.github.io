@@ -90,7 +90,7 @@ const print = (at: number, per: number, lines: number) =>
 const contacts = [
   { label: 'email', href: 'mailto:kalifbagaskara@gmail.com' },
   { label: 'github', href: 'https://github.com/kaelipp/kaelipp.github.io' },
-  { label: 'linkedin', href: 'https://github.com/kaelipp' },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/kevin-alif-bagaskara-04b90b217/' },
 ]
 </script>
 

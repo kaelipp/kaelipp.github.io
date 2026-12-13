@@ -110,11 +110,11 @@ export const projects: Project[] = [
     summary: 'Daily running of a server room, plus work at events',
     color: '#FF7A2F',
     study: {
-      meta: 'Network administrator internship, 2025 to 2026. Organization not named.',
+      meta: 'Network administrator internship, 2025 to 2026. BP3IP Jakarta.',
       spec: [
         { label: 'years', value: '2025 to 2026' },
         { label: 'type', value: 'network administrator internship' },
-        { label: 'organization', value: 'not named' },
+        { label: 'organization', value: 'BP3IP Jakarta' },
         { label: 'temperature log', value: 'daily, on paper' },
         { label: 'rack cleaning', value: 'every two weeks' },
         { label: 'events', value: 'camera operator, equipment installer' },
@@ -126,7 +126,7 @@ export const projects: Project[] = [
       sections: [
         {
           heading: 'What it was',
-          text: "An internship covering the daily running of an organization's server room, plus operational work at events.",
+          text: "An internship covering the daily running of BP3IP Jakarta's server room, plus operational work at events.",
         },
         {
           heading: 'Monitoring',
@@ -167,7 +167,7 @@ export const projects: Project[] = [
         { label: 'year', value: '2025' },
         { label: 'university', value: 'Telkom University' },
         { label: 'team', value: 'three people' },
-        { label: 'role', value: 'documentation and testing' },
+        { label: 'role', value: 'development, documentation and testing' },
         { label: 'hardware', value: 'Raspberry Pi 4' },
         { label: 'protocols', value: 'WiFi, BLE, NFC/RFID' },
       ],
@@ -177,7 +177,7 @@ export const projects: Project[] = [
         { label: 'NFC write to blank card', value: 7, of: 10, unit: 'attempts' },
       ],
       figure: {
-        caption: 'one device, three links',
+        caption: 'one device with three links',
         alt: 'Diagram: a Raspberry Pi 4 linked to three lab targets: a test WiFi network, an ESP32 BLE device and an NFC card.',
       },
       sections: [

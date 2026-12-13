@@ -3,7 +3,7 @@ import { projects } from '~/data/projects'
 import { globe } from '~/utils/wireframe-shapes'
 
 useSeoMeta({
-  title: 'Work | YOUR NAME',
+  title: 'Work | Kevin Alif Bagaskara',
   description: 'Computer engineer working on networks, servers, and websites. Selected projects.',
 })
 

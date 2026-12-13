@@ -27,7 +27,7 @@ const onAbout = computed(() => route.path.startsWith('/about'))
       chip-light / chip-dark: the hover look (style below). press: the press look (main.css).
     -->
     <header class="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-x-2 gap-y-2.5 px-8 pt-8 text-sm">
-      <NuxtLink to="/" class="chip-dark press mr-auto rounded-md bg-ink px-3 py-1 text-white">YOUR NAME</NuxtLink>
+      <NuxtLink to="/" class="chip-dark press mr-auto rounded-md bg-ink px-3 py-1 text-white">Kevin Alif Bagaskara</NuxtLink>
       <MotionSwitch />
       <nav aria-label="Main" class="flex w-full flex-wrap gap-2 sm:ml-[18px] sm:w-auto">
         <NuxtLink to="/" class="press rounded-md px-3 py-1" :class="onWork ? 'chip-dark bg-ink text-white' : 'chip-light bg-chip ring-1 ring-inset ring-ink'">work 01</NuxtLink>

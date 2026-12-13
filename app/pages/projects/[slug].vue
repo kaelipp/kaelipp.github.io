@@ -17,7 +17,7 @@ if (!project.value) {
 
 // The window title and the description follow the case on screen (functions, so they are read again on each change).
 useSeoMeta({
-  title: () => `${project.value!.title} | YOUR NAME`,
+  title: () => `${project.value!.title} | Kevin Alif Bagaskara`,
   description: () => project.value!.study!.meta,
 })
 
