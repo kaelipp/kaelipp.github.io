@@ -30,8 +30,9 @@ html[data-boot='on'] #__nuxt *::after {
 #boot * {
   box-sizing: border-box;
 }
-/* Text waits for the card's fonts (card.js adds fonts-in), so it never shows in a stand-in font first. */
-#boot:not(.fonts-in) .txt {
+/* Text waits for the card's fonts (card.js adds text-on once they have settled), so it never shows in a stand-in font
+   first. If the fonts cannot be loaded at all, the text shows in the browser's own font. */
+#boot:not(.text-on) .txt {
   visibility: hidden !important;
 }
 
@@ -96,8 +97,9 @@ html[data-boot='on'] #__nuxt *::after {
 
 /*
   Phones (under 768 px wide): no scaled stage; the card stacks down the screen, 24 px from the sides.
-  - Colour bars across the top: at most 30 % of the screen's height, less on short screens so everything fits
-    (--bh), at least 60 px. Their labels are left out.
+  - Colour bars across the top: at most 30 % of the card's height, less on short screens so everything fits
+    (--bh), at least 60 px. Their labels are left out. Heights are taken from the card itself (%), not from the window
+    (vh): on phones the window's height counts the browser's toolbars as hidden, so it can be taller than the card.
   - Under them (--y): the checklist (rows of 26 px), then the counter, its label and the ld bar.
   - The registration mark, its label, the barcode and the hatched strip are left out; the footer sits at the bottom.
   draw.js sets the bars' and rows' places on the element itself, so the rules that move them need !important.
@@ -105,7 +107,7 @@ html[data-boot='on'] #__nuxt *::after {
 */
 @media (max-width: 767.98px) {
   #boot {
-    --bh: max(60px, min(30vh, calc(100vh - 500px)));
+    --bh: max(60px, min(30%, calc(100% - 500px)));
     --y: calc(64px + var(--bh) + 20px);
   }
   #boot .stage { left: 0; top: 0; width: 100%; height: 100%; transform: none; }

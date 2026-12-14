@@ -74,7 +74,8 @@ export function fileShowAt(arrivedT, slot, j, k) {
 // unpacked size, `failed` true if it could not be loaded. `known` is false while the list of files is not yet known
 // (the fonts, before the stylesheet has loaded).
 //   shown      files counted so far
-//   kb         kilobytes counted so far; each file's kilobytes ease in over 140 ms after it counts
+//   kb         kilobytes counted so far; each file's kilobytes ease in over 140 ms after it counts; null if a counted
+//              file's size is not known (gather.js), so the card shows no size rather than a wrong one
 //   ramp       the same easing, counted in files (for the ld bar)
 //   done       every file counted and none failed (a check with no files: its slot has come)
 //   failed     a counted file failed
@@ -86,6 +87,7 @@ export function checkState(files, slot, T, known = true) {
   let kb = 0
   let ramp = 0
   let failed = false
+  let sizeKnown = true
   let settledAt = known ? (k ? 0 : slot) : Infinity
   sorted.forEach((f, j) => {
     const show = fileShowAt(f.at, slot, j, k)
@@ -93,12 +95,13 @@ export function checkState(files, slot, T, known = true) {
     if (show > T) return
     shown++
     const r = clamp01((T - show) / 140)
-    kb += f.kb * r
+    if (f.kb === null) sizeKnown = false
+    else kb += f.kb * r
     ramp += r
     if (f.failed) failed = true
   })
   const done = !known ? false : k ? shown === k && !failed : T >= slot
-  return { shown, total: k, kb, ramp, done, failed, settledAt }
+  return { shown, total: k, kb: sizeKnown ? kb : null, ramp, done, failed, settledAt }
 }
 
 // The ld bar's fill (0 to 1): files counted out of files expected. It never goes back (`prev`), because the list of

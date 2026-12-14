@@ -10,7 +10,9 @@
 //   font    the font files: each one the browser has started to load counts as expected; the list is complete once the
 //           stylesheet has loaded and the browser has settled its fonts (watch().fontsKnown)
 // A file counts as arrived when its download has finished (responseEnd). Sizes are unpacked sizes (decodedBodySize),
-// so a file the browser already had in its cache shows the same size as a fresh download.
+// so a file the browser already had in its cache shows the same size as a fresh download. Some records have no size:
+// a file the browser re-checked with the server (it had a copy and the server said it had not changed), or any file
+// in a browser that does not record sizes. Such a file has no size (null), and its check shows none.
 // Times are turned into card time: milliseconds since the card appeared (t0).
 
 const LINKS = {
@@ -31,10 +33,15 @@ export function watch(t0) {
   return w
 }
 
+// One of the browser's timing records as a file on the card: when it arrived (card time) and its size in kilobytes.
+export function fileOf(e, t0) {
+  return { at: e.responseEnd - t0, kb: e.decodedBodySize > 0 ? e.decodedBodySize / 1024 : null }
+}
+
 // Every check's files at this moment: { html: [...], style: [...], ... }, each file { at, kb, failed }.
 export function gather(t0, w) {
   const records = new Map(performance.getEntriesByType('resource').map((e) => [e.name, e]))
-  const arrived = (e) => ({ at: e.responseEnd - t0, kb: e.decodedBodySize / 1024 })
+  const arrived = (e) => fileOf(e, t0)
   const waiting = { at: Infinity, kb: 0 }
   const files = {}
 

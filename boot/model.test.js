@@ -129,3 +129,9 @@ test('number formats', () => {
   assert.equal(fmtKb(17.5), '17.5 kb')
   assert.equal(fmtKb(0), '0.0 kb')
 })
+
+test('a check with a file of unknown size shows no size', () => {
+  const s = checkState([{ at: 0, kb: 2 }, { at: 0, kb: null }], 300, 2000)
+  assert.equal(s.shown, 2)
+  assert.equal(s.kb, null)
+})

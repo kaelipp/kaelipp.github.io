@@ -75,9 +75,9 @@ export function buildCard(root, info) {
 }
 
 // Updates the card for time T. view: exitStart (Infinity before the exit), states (one checkState per check,
-// model.js), p (the ld bar's fill, 0 to 1), fontsIn (the card's fonts have arrived).
-export function render(r, T, { exitStart, states, p, fontsIn }) {
-  r.root.classList.toggle('fonts-in', fontsIn)
+// model.js), p (the ld bar's fill, 0 to 1), textOn (the card's fonts have settled, so its text may show).
+export function render(r, T, { exitStart, states, p, textOn }) {
+  r.root.classList.toggle('text-on', textOn)
   r.bars.forEach(([bar, lab], i) => {
     const on = partOn('bar', i, T, exitStart)
     vis(bar, on)
@@ -94,7 +94,7 @@ export function render(r, T, { exitStart, states, p, fontsIn }) {
     if (c.text) row.cnt.textContent = s.done ? c.text : '..'
     else row.cnt.textContent = s.failed ? 'err' : s.total ? `${s.shown}/${s.total}` : '..'
     row.cnt.classList.toggle('err', s.failed)
-    row.kb.textContent = !c.text && s.shown ? fmtKb(s.kb) : ''
+    row.kb.textContent = !c.text && s.shown && s.kb !== null ? fmtKb(s.kb) : ''
     row.box.classList.toggle('on', s.done)
   })
   r.fill.style.transform = `scaleX(${p})`
