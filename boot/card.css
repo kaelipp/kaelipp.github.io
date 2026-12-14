@@ -1,0 +1,32 @@
+/*
+  Boot card styles. nuxt.config.ts writes them into every page's <head> (inline.js minifies them), so they work from
+  the first paint, before the site's own stylesheet has arrived.
+
+  While the card shows (data-boot="on" on the page root, set by head.js):
+  - the page under it does not scroll;
+  - every CSS animation inside the site (#__nuxt) is paused at its start. When the card leaves, card.js removes the
+    mark and they all start together: the page's entrance plays from its beginning, as on a load without the card.
+    !important: these rules must win over every component's own animation rules.
+*/
+html[data-boot='on'] {
+  overflow: hidden;
+}
+html[data-boot='on'] #__nuxt *,
+html[data-boot='on'] #__nuxt *::before,
+html[data-boot='on'] #__nuxt *::after {
+  animation-play-state: paused !important;
+}
+
+/* The card: fixed over the whole window, above the header (z-index 20) and the page sheet (15). */
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #fff;
+}
+
+@media print {
+  #boot {
+    display: none;
+  }
+}
