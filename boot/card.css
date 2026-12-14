@@ -94,6 +94,39 @@ html[data-boot='on'] #__nuxt *::after {
 #boot .fill { position: absolute; inset: 0; background: #ff7a2f; transform-origin: left; transform: scaleX(0); }
 #boot .pct { right: 96px; top: 600px; font-size: 12px; line-height: 14px; }
 
+/*
+  Phones (under 768 px wide): no scaled stage; the card stacks down the screen, 24 px from the sides.
+  - Colour bars across the top: at most 30 % of the screen's height, less on short screens so everything fits
+    (--bh), at least 60 px. Their labels are left out.
+  - Under them (--y): the checklist (rows of 26 px), then the counter, its label and the ld bar.
+  - The registration mark, its label, the barcode and the hatched strip are left out; the footer sits at the bottom.
+  draw.js sets the bars' and rows' places on the element itself, so the rules that move them need !important.
+  --i is the bar's or row's number (set by draw.js).
+*/
+@media (max-width: 767.98px) {
+  #boot {
+    --bh: max(60px, min(30vh, calc(100vh - 500px)));
+    --y: calc(64px + var(--bh) + 20px);
+  }
+  #boot .stage { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
+  #boot .bar {
+    top: 64px;
+    height: var(--bh);
+    left: calc(24px + var(--i) * (100% - 48px) / 7) !important;
+    width: calc((100% - 48px) / 7 + 0.5px) !important;
+  }
+  #boot .hex, #boot .art, #boot .reglab, #boot .hatch { display: none; }
+  #boot .tabhead { left: 24px; right: 24px; width: auto; top: var(--y); }
+  #boot .row { left: 24px; right: 24px; width: auto; height: 26px; line-height: 26px; top: calc(var(--y) + 20px + var(--i) * 26px) !important; }
+  #boot .row .box { top: 6px; }
+  #boot .count { left: 24px; top: calc(var(--y) + 238px); font-size: 40px; }
+  #boot .countlab { left: 24px; top: calc(var(--y) + 284px); }
+  #boot .ldl { left: 24px; top: calc(var(--y) + 306px); }
+  #boot .track { left: 52px; right: 80px; width: auto; top: calc(var(--y) + 309px); }
+  #boot .pct { right: 24px; top: calc(var(--y) + 306px); }
+  #boot .foot { right: 24px; top: auto; bottom: 52px; font-size: 10px; line-height: 15px; }
+}
+
 @media print {
   #boot {
     display: none;

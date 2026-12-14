@@ -27,7 +27,8 @@ export function buildCard(root, info) {
   const bars = PALETTE.map(([name, hex], i) => {
     const bar = add(stage, 'div', 'bar')
     const lab = add(stage, 'div', 'hex txt', `${name} ${hex}`)
-    bar.style.cssText = `left:${96 + i * W}px;width:${W + 0.5}px;background:${hex}`
+    // --i (the bar's number) is for the phone layout in card.css.
+    bar.style.cssText = `left:${96 + i * W}px;width:${W + 0.5}px;background:${hex};--i:${i}`
     lab.style.left = `${96 + i * W}px`
     return [bar, lab]
   })
@@ -37,7 +38,7 @@ export function buildCard(root, info) {
   head.innerHTML = '<span>check</span><span>count</span><span>size</span>'
   const rows = CHECKS.map((c, i) => {
     const row = add(stage, 'div', 'row')
-    row.style.top = `${466 + i * 30}px`
+    row.style.cssText = `top:${466 + i * 30}px;--i:${i}`
     const box = add(row, 'span', 'box')
     add(row, 'span', 'lab txt', c.label || info.node)
     return { row, box, cnt: add(row, 'span', 'cnt txt'), kb: add(row, 'span', 'kb txt') }

@@ -66,10 +66,27 @@ function start() {
   if (css && css.sheet) afterCss()
   else if (css) css.addEventListener('load', afterCss)
 
+  // Skip: a click, a tap, a scroll or any key starts the exit at once. The card covers the page, so a click lands on
+  // the card and never opens anything underneath. Nothing is blocked: a key still does its normal job.
+  const SKIP = ['pointerdown', 'keydown', 'wheel', 'touchmove']
+  const skip = () => {
+    if (exitStart === null) exitStart = now()
+  }
+  for (const type of SKIP) addEventListener(type, skip, { passive: true })
+
+  // Back/forward: a browser can keep a page it left and show it again as it was. If the card was still on it, it goes
+  // at once instead of showing frozen part-way.
+  const restored = (e) => {
+    if (e.persisted) finish()
+  }
+  addEventListener('pageshow', restored)
+
   function finish() {
     if (finished) return
     finished = true
     removeEventListener('resize', fit)
+    for (const type of SKIP) removeEventListener(type, skip)
+    removeEventListener('pageshow', restored)
     root.remove()
     delete html.dataset.boot
     release()
