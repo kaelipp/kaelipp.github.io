@@ -22,8 +22,77 @@ html[data-boot='on'] #__nuxt *::after {
   position: fixed;
   inset: 0;
   z-index: 50;
+  overflow: hidden;
   background: #fff;
+  color: #10243d;
+  font-family: 'IBM Plex Mono', monospace;
 }
+#boot * {
+  box-sizing: border-box;
+}
+/* Text waits for the card's fonts (card.js adds fonts-in), so it never shows in a stand-in font first. */
+#boot:not(.fonts-in) .txt {
+  visibility: hidden !important;
+}
+
+/* Corner brackets at the window's corners, as on the site (KitTicks.vue): 30 px arms, 3 px thick, 18 px in. */
+#boot .tick {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 0 solid #10243d;
+}
+#boot .tl { left: 18px; top: 18px; border-left-width: 3px; border-top-width: 3px; }
+#boot .tr { right: 18px; top: 18px; border-right-width: 3px; border-top-width: 3px; }
+#boot .bl { left: 18px; bottom: 18px; border-left-width: 3px; border-bottom-width: 3px; }
+#boot .br { right: 18px; bottom: 18px; border-right-width: 3px; border-bottom-width: 3px; }
+
+/*
+  The stage: the sketch's 1440 x 900 screen. Every part is placed in its pixels. card.js sets --s, the scale that fits
+  the stage into the window; the stage stays centred.
+*/
+#boot .stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 900px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+#boot .stage > * { position: absolute; }
+
+/* Colour bars and their labels (left and width are set per bar by draw.js). */
+#boot .bar { top: 96px; height: 300px; }
+#boot .hex { top: 404px; font-size: 10px; line-height: 14px; color: rgba(16, 36, 61, 0.6); white-space: nowrap; }
+
+/* Checklist: header and eight rows of 30 px. Two class names on each part, so these win over `.row span`. */
+#boot .tabhead { left: 420px; top: 446px; width: 500px; height: 14px; font-size: 10px; line-height: 14px; color: rgba(16, 36, 61, 0.55); }
+#boot .tabhead span { position: absolute; }
+#boot .tabhead span:nth-child(2) { left: 200px; }
+#boot .tabhead span:nth-child(3) { right: 0; }
+#boot .row { left: 420px; width: 500px; height: 30px; font-size: 13px; line-height: 30px; }
+#boot .row span { position: absolute; top: 0; white-space: nowrap; }
+#boot .row .box { left: 0; top: 8px; width: 14px; height: 14px; outline: 1.5px solid #10243d; outline-offset: -1.5px; }
+#boot .row .box.on { background: #10243d; }
+#boot .row .lab { left: 30px; }
+#boot .row .cnt { left: 200px; }
+#boot .row .kb { right: 0; color: rgba(16, 36, 61, 0.6); }
+#boot .row .err { color: #f0285f; }
+
+/* Registration mark and barcode (one drawing), the mark's label, the hatched strip, the footer. */
+#boot .art { left: 0; top: 0; overflow: visible; }
+#boot .reglab { left: 156px; top: 700px; font-size: 10px; line-height: 14px; color: rgba(16, 36, 61, 0.6); }
+#boot .hatch { left: 724px; top: 812px; width: 200px; height: 40px; background: repeating-linear-gradient(135deg, #10243d 0 2px, transparent 2px 9px); }
+#boot .foot { right: 96px; top: 815px; font-size: 11px; line-height: 17px; text-align: right; white-space: nowrap; }
+
+/* Counter (seconds since the first paint), its label, the ld bar (orange part growing from the left) and its percent. */
+#boot .count { left: 984px; top: 460px; font: 400 64px/1 Michroma, sans-serif; white-space: nowrap; }
+#boot .count small { font-size: 22px; margin-left: 6px; }
+#boot .countlab { left: 984px; top: 540px; font-size: 11px; line-height: 14px; color: rgba(16, 36, 61, 0.6); white-space: nowrap; }
+#boot .ldl { left: 984px; top: 600px; font-size: 12px; line-height: 14px; }
+#boot .track { left: 1016px; top: 603px; width: 236px; height: 8px; background: #b9ddf4; }
+#boot .fill { position: absolute; inset: 0; background: #ff7a2f; transform-origin: left; transform: scaleX(0); }
+#boot .pct { right: 96px; top: 600px; font-size: 12px; line-height: 14px; }
 
 @media print {
   #boot {
