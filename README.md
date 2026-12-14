@@ -48,8 +48,11 @@ bash scripts/selfcheck.sh
 * `app/components`: page parts, such as the hero, case bar and contact plate
 * `app/data/projects.ts`: the text and facts of each project entry
 * `app/assets/css/main.css`: shared styles and motion
+* `boot/`: the boot card shown on a browser session's first load, built into each page's HTML (`npm test` runs its tests)
 * `scripts/selfcheck.sh`: the self-check described above
 
 ## Motion
 
 The header has a "motion on / off" switch that stops the looping and entrance animations. The choice is remembered in the browser, and the site also follows the visitor's reduced-motion setting.
+
+The boot card (the test card shown on a session's first load) never shows when motion is off or when reduced motion is set.
