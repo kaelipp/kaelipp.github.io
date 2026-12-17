@@ -17,12 +17,19 @@ const routes = [
         Projects and the areas they touch
       </h2>
       <ul class="mt-8 space-y-6">
-        <li v-for="r in routes" :key="r.code" class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span class="rounded px-2 py-0.5 font-mono text-xs text-ink" :style="{ background: r.color }">{{ r.code }}</span>
+        <!-- Wide screens: each project's colour runs as a track across the band, the areas sit on it as stops, a ring ends it.
+             Narrow screens: no track; the areas wrap under the title. -->
+        <li
+          v-for="r in routes"
+          :key="r.code"
+          class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:grid lg:grid-cols-[2.5rem_14.5rem_1fr]"
+        >
+          <span class="justify-self-start rounded px-2 py-0.5 font-mono text-xs text-ink" :style="{ background: r.color }">{{ r.code }}</span>
           <span class="min-w-48 text-base font-medium">{{ r.title }}</span>
-          <span class="hidden h-1.5 w-16 rounded-full sm:block" :style="{ background: r.color }" aria-hidden="true" />
-          <span class="flex flex-wrap gap-2">
-            <span v-for="a in r.areas" :key="a" class="rounded-md border border-[#2E4A6B] px-2 py-0.5 text-sm">{{ a }}</span>
+          <span class="relative flex flex-wrap gap-2 lg:min-h-9 lg:flex-nowrap lg:items-center lg:gap-12 lg:pl-7 lg:pr-14">
+            <span class="absolute inset-y-0 left-0 right-3.5 my-auto hidden h-1 rounded-full lg:block" :style="{ background: r.color }" aria-hidden="true" />
+            <span class="absolute inset-y-0 right-0 my-auto hidden size-6 rounded-full border-4 bg-night lg:block" :style="{ borderColor: r.color }" aria-hidden="true" />
+            <span v-for="a in r.areas" :key="a" class="relative rounded-md border border-[#2E4A6B] bg-night px-2 py-0.5 text-sm">{{ a }}</span>
           </span>
         </li>
       </ul>
