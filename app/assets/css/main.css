@@ -68,6 +68,36 @@ html[data-motion='off'] *::after {
 }
 
 /*
+  Case drawings (CaseDrawing.vue): each case's drawing is on the page four times, 3D and 2D, each at both label sizes.
+  One shows: the chosen view (the page root's data-view, set before the first paint by boot/head.js and by the view
+  switch; no mark means 3D) at the size for the window (11-unit labels on tall windows, the "tall" size in
+  tailwind.config.ts, where the drawing grows to 700 px). While the view switch fades the old drawing out, that one
+  stays shown, laid over the new one (is-leaving, utils/view-swap.ts).
+*/
+.case-view {
+  display: none;
+}
+html:not([data-view='2d']) .case-view[data-view='3d'][data-size='16'],
+html[data-view='2d'] .case-view[data-view='2d'][data-size='16'] {
+  display: block;
+}
+@media (min-width: 1280px) and (min-height: 860px) {
+  html:not([data-view='2d']) .case-view[data-view='3d'][data-size='16'],
+  html[data-view='2d'] .case-view[data-view='2d'][data-size='16'] {
+    display: none;
+  }
+  html:not([data-view='2d']) .case-view[data-view='3d'][data-size='11'],
+  html[data-view='2d'] .case-view[data-view='2d'][data-size='11'] {
+    display: block;
+  }
+}
+html .case-view.is-leaving {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+/*
   Terminal moves (About's entrance, 2026-12-06): parts switch on like the screen of an old computer, in hard cuts, with
   no easing. A component adds one class and says when, in CSS variables:
     --at   start, in ms from the load sequence's 0 (the moment the page shows);
@@ -263,6 +293,11 @@ html[data-motion='off'] *::after {
   .p-sweep {
     animation: p-sweep var(--dur, 700ms) var(--ease-out) var(--at, 0ms) backwards;
   }
+  /* The case panel's stripes (CaseStripes.vue): the same sweep, in the drawing's units (an SVG shape's px are its
+     drawing's units), from 1300 units lower, so each stripe starts below the frame. */
+  .stripe-sweep {
+    animation: stripe-sweep 700ms var(--ease-out) var(--at, 0ms) backwards;
+  }
 }
 @keyframes p-fade {
   from {
@@ -293,5 +328,10 @@ html[data-motion='off'] *::after {
 @keyframes p-sweep {
   from {
     transform: translateY(105%);
+  }
+}
+@keyframes stripe-sweep {
+  from {
+    transform: translateY(1300px);
   }
 }

@@ -32,6 +32,10 @@ export function easeOut(): string {
   return getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)'
 }
 
+// A gentler ease-out, for things settling into place: the contents arriving in the slide between cases
+// (utils/case-slide.ts) and the stripes gliding with them (utils/stripe-glide.ts).
+export const ARRIVE_EASE = 'cubic-bezier(0, 0, 0.2, 1)'
+
 // Fade the sheet to opacity `to` over `ms` milliseconds, then call done(). done() is called exactly once, also when the
 // fade is stopped part-way, so Vue never waits forever.
 function fadeSheet(to: 0 | 1, ms: number, done: () => void) {

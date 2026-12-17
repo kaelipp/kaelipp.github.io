@@ -23,8 +23,9 @@ test('the project codes are written into the body script', () => {
 })
 
 // Runs the head script with stand-ins. The cookie stand-in keeps "name=value" pairs like a browser does and remembers
-// the last full text written; with blockCookies it ignores writes, like a browser that refuses cookies.
-function runHead(script, { cookie = '', motion = null, reduced = false, hidden = false, blockCookies = false }) {
+// the last full text written; with blockCookies it ignores writes, like a browser that refuses cookies. The stored
+// settings stand-in answers by key (motion, view); with blockStorage it throws, like a browser that blocks storage.
+function runHead(script, { cookie = '', motion = null, view = null, reduced = false, hidden = false, blockCookies = false, blockStorage = false }) {
   let jar = cookie
   let written = ''
   const document = {
@@ -37,7 +38,14 @@ function runHead(script, { cookie = '', motion = null, reduced = false, hidden =
     visibilityState: hidden ? 'hidden' : 'visible',
   }
   new Function('document', 'localStorage', 'matchMedia', script)(
-    document, { getItem: () => motion }, () => ({ matches: reduced }))
+    document,
+    {
+      getItem: (key) => {
+        if (blockStorage) throw new Error('storage blocked')
+        return { motion, view }[key] ?? null
+      },
+    },
+    () => ({ matches: reduced }))
   return { dataset: document.documentElement.dataset, written }
 }
 
@@ -60,4 +68,11 @@ test('no card when booted, motion off, reduced motion, hidden, or cookies blocke
 test('cookie path follows the base URL', () => {
   const sub = bootHead({ base: '/niima/', codes })
   assert.equal(runHead(sub.headScript, {}).written, 'booted=1; path=/niima/; SameSite=Lax')
+})
+
+test('drawing view: 2D mark only when 2D was chosen', () => {
+  assert.equal(runHead(out.headScript, { view: '2d' }).dataset.view, '2d')
+  assert.equal(runHead(out.headScript, { view: '3d' }).dataset.view, undefined)
+  assert.equal(runHead(out.headScript, {}).dataset.view, undefined)
+  assert.equal(runHead(out.headScript, { blockStorage: true }).dataset.view, undefined)
 })

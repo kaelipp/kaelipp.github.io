@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { projects } from '~/data/projects'
+import type { CaseSlug } from '~/utils/case-drawing-kit'
 
 // The file name [slug].vue makes one page for every /projects/<something> address.
 // useRoute().params.slug holds the "<something>" part; find the project whose slug matches.
@@ -31,15 +32,8 @@ const next = computed(() => withPages[(at.value + 1) % withPages.length]!)
 // Number of cases, for "case NN / 04" in the title bar.
 const total = String(projects.length).padStart(2, '0')
 
-// The line drawing for this case, one component per case (components/CaseDrawing*.vue). Each name is written out in
-// full: Nuxt finds the component from the written name when it builds the site.
-const drawings: Record<string, ReturnType<typeof resolveComponent>> = {
-  'site-health-checker': resolveComponent('CaseDrawingRun'),
-  'server-room-internship': resolveComponent('CaseDrawingRack'),
-  'iot-pentester': resolveComponent('CaseDrawingDevice'),
-  'wordpress-maintenance': resolveComponent('CaseDrawingArticle'),
-}
-const drawing = computed(() => drawings[project.value!.slug])
+// The line drawing for this case, in both views (components/CaseDrawing.vue; the four cases are the four slugs).
+const drawingSlug = computed(() => project.value!.slug as CaseSlug)
 
 // Entrance (option B "plotter", chosen 2026-12-10; sketch: sketches/case-entrance.html): the first time a case page is
 // shown in a visit (from home, About or a fresh load), the page is drafted like a technical drawing and the case's
@@ -233,7 +227,7 @@ const textIn = (i: number) =>
             :intro-at="startAt(AT.panel)"
             class="lg:h-full"
           >
-            <component :is="drawing" :alt="project.study.figure.alt" />
+            <CaseDrawing :slug="drawingSlug" :alt="project.study.figure.alt" />
           </CasePanel>
         </div>
       </div>

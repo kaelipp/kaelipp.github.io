@@ -7,7 +7,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "node --test boot/"
+    "test": "node --test boot/ app/utils/"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

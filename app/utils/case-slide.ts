@@ -8,7 +8,8 @@
 // Every other address keeps its own key (its path), so going to or from the home page or About still goes through white.
 //
 // The slide. What stays put (the "frame"): the header, the case squares, the title bar's box and its selector, the
-// panel's box with its stripes and dots, the band, the closing bar's rule. What slides: everything marked
+// panel's box with its dots and view switch, the band, the closing bar's rule. The panel's stripes do not slide either:
+// they glide to the new case's place as it comes in (CasePanel.vue, utils/stripe-glide.ts). What slides: everything marked
 // data-slide="0|1|2" in the case components, the contents that differ from case to case. The number is the group:
 //   0  the title bar's number and title block
 //   1  the text column, the closing bar's links and contact line
@@ -20,7 +21,7 @@
 // that. The header's motion switch and the device's "reduce motion" setting turn both halves off: the change is
 // instant. The router steps that call these two functions are in plugins/case-slide.client.ts.
 import { projects } from '~/data/projects'
-import { easeOut, motionOk } from '~/utils/page-sheet'
+import { ARRIVE_EASE, easeOut, motionOk } from '~/utils/page-sheet'
 
 // The slug when `path` is the address of a case page ("/projects/<slug>", with or without a slash at the end) and that
 // project has a case page; otherwise null.
@@ -48,8 +49,7 @@ export const SLIDE_IN_MS = 200
 export const SLIDE_STAGGER_MS = 40
 // Both halves start fast and slow down at the end (in CSS terms both are "ease-out" curves). Leaving uses the site's
 // strong curve, easeOut() (--ease-out in main.css), so the old contents move the moment the link is pressed; arriving
-// uses a gentler one, so the new contents settle softly into place.
-const ARRIVE_EASE = 'cubic-bezier(0, 0, 0.2, 1)'
+// uses a gentler one, ARRIVE_EASE (utils/page-sheet.ts), so the new contents settle softly into place.
 
 // The previous/next links say which way the slide goes (so "previous" from case 01 to case 04 still moves right) and
 // where focus goes. They leave a note when clicked, naming the case they lead to; the router step reads it. A change

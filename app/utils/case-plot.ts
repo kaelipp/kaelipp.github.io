@@ -10,9 +10,12 @@
 // panel's sky blue, which hides the stripes behind it) right after its outline.
 //
 // Order: the biggest shape first (the rack, the Raspberry Pi, the report), then the others as written in the drawing,
-// then the connecting lines (CaseDrawingLink.vue), then the labels one by one: dot, leader, the text typing.
+// then the connecting lines (data-link), then the labels one by one (data-label): the node where the leader touches
+// its object (data-node, a dot or a small square), the leader, the name tag's box (data-tagbox), the text typing.
+// A label with no leader (a name printed on its object in the 2D view) only types.
 // Dashed lines cannot be drawn this way (their dash is already the dashes), so they come on in one cut when the pen
-// gets to them. Dots and small solid marks with no outline come on when the shape they belong to is done.
+// gets to them. Faces, dots and small solid marks with no outline, and words printed on a part (the field names on
+// the 3D card), come on when the shape they belong to is done.
 //
 // Every animation counts from the load sequence's 0 (align, from useIntroClock.ts), like the page's CSS moves; a page
 // that starts late simply joins the plot where it has got to. All of them only hide parts until their time
@@ -48,7 +51,7 @@ export function plotDrawing(svg: SVGSVGElement, startMs: number, ease: string, a
   }
 
   const parts = [...svg.children].filter((el) => el.tagName !== 'defs' && el.tagName !== 'title')
-  const labels = parts.filter((el) => el.querySelector('text'))
+  const labels = parts.filter((el) => el.matches('[data-label]'))
   const links = parts.filter((el) => !labels.includes(el) && el.matches('[data-link]'))
   const shapes = parts.filter((el) => !labels.includes(el) && !links.includes(el))
   const area = (el: Element) => {
@@ -90,22 +93,28 @@ export function plotDrawing(svg: SVGSVGElement, startMs: number, ease: string, a
       if (has(el, 'fill')) add(el, [{ fillOpacity: 0 }, { fillOpacity: 1 }], pen + ms, 150, ease)
       pen += ms * 0.8
     }
-    // Solid marks with no outline (indicator lights, pins, priority marks): on once their shape is drawn.
+    // Solid marks with no outline (faces, indicator lights, pins, priority marks) and printed words: on once their shape
+    // is drawn.
     for (const el of pieces(part).filter((p) => !has(p, 'stroke') && has(p, 'fill'))) fadeIn(el, pen, 150)
+    for (const el of part.querySelectorAll('text')) fadeIn(el, pen, 150)
   }
 
-  // Labels: the dot, the leader drawn out from it, then the text typing (10 ms a character). The text is uncovered from
-  // its left edge one character at a time (the drawings' labels are in a monospace font, so the steps are equal).
+  // Labels: the node, the leader drawn out from it, the tag's box, then the text typing (10 ms a character). The text is
+  // uncovered from its left edge one character at a time (the drawings' labels are in a monospace font, so the steps
+  // are equal); a label of several lines types them side by side, so it takes as many steps as its longest line.
   const from = pen + 40
   labels.forEach((g, i) => {
     const at = from + (LABEL_GAP_MS[i] ?? LABEL_GAP_MS[LABEL_GAP_MS.length - 1]! + (i - LABEL_GAP_MS.length + 1) * 20)
     const leader = g.querySelector('path')
-    const dot = g.querySelector('circle')
+    const node = g.querySelector('[data-node]')
+    const tagBox = g.querySelector('[data-tagbox]')
     const text = g.querySelector('text')
-    if (dot) fadeIn(dot, at, 120)
+    if (node) fadeIn(node, at, 120)
     if (leader) draw(leader, lineLength(leader), at, 200, ease)
+    if (tagBox) fadeIn(tagBox, at + 140, 120)
     if (text) {
-      const n = Math.max(1, (text.textContent ?? '').trim().length)
+      const spans = [...text.querySelectorAll('tspan')]
+      const n = Math.max(1, ...(spans.length ? spans : [text]).map((t) => (t.textContent ?? '').trim().length))
       const typeAt = leader ? at + 160 : at
       add(text, [{ clipPath: 'inset(-4px 100% -4px -4px)' }, { clipPath: 'inset(-4px 0% -4px -4px)' }], typeAt, n * 10, `steps(${n}, end)`)
     }
